@@ -2,163 +2,2052 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover">
   <title>FIRS · ADMIN</title>
-
-  <!-- ===== Installazione su iPhone (schermata Home, a tutto schermo) ===== -->
+  <meta name="robots" content="noindex">
+  <!-- La pagina può parlare solo con il server Google dell'app -->
+  <meta http-equiv="Content-Security-Policy" content="connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="FIRS UWR">
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FIRS Admin">
   <meta name="theme-color" content="#050c18">
-
   <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/Andrea91x/immagini-UWR/cf9e13f6240e9fe83e99be32db149476337eb038/Logo-Firs.jpeg">
   <link rel="icon" href="https://raw.githubusercontent.com/Andrea91x/immagini-UWR/cf9e13f6240e9fe83e99be32db149476337eb038/Logo-Firs.jpeg">
-
-  <!-- Apre in anticipo il canale verso Google -->
-  <link rel="preconnect" href="https://script.google.com">
-  <link rel="preconnect" href="https://script.googleusercontent.com">
-
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0;}
-    html,body{height:100%;width:100%;overflow:hidden;background:#050c18;
-      font-family:-apple-system,"Segoe UI",Roboto,sans-serif;}
-
-    /* A TUTTO SCHERMO: l'iframe copre l'intero schermo, bordo a bordo.
-       Le safe-area NON si gestiscono qui (dentro l'iframe valgono zero):
-       il wrapper le misura in JS e le passa al portale via URL, che poi
-       spinge header e menu al posto giusto restando a tutto schermo. */
-    #app{position:fixed; top:0; left:0; width:100%; height:100vh; height:100dvh; border:none; display:block; background:#050c18;}
-
-    /* Schermata di caricamento (oceano profondo) sopra il portale */
-    #splash{
-      position:fixed;inset:0;z-index:10;
-      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
-      padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);
-      background:
-        radial-gradient(120% 90% at 50% -25%, #1c5478 0%, rgba(28,84,120,0) 44%),
-        radial-gradient(90% 60% at 50% 120%, rgba(255,106,26,0.13) 0%, rgba(255,106,26,0) 55%),
-        linear-gradient(180deg,#103049 0%,#0a1a2e 48%,#050c18 100%);
-      transition:opacity .45s ease;
-    }
-    #splash.hidden{opacity:0;pointer-events:none;}
-
-    .crest{position:relative;display:inline-block;}
-    .crest img{width:108px;height:auto;border-radius:24px;display:block;
-      border:2.5px solid rgba(255,106,26,.6);
-      box-shadow:0 0 0 8px rgba(255,106,26,.07),0 20px 50px rgba(0,0,0,.6);
-      position:relative;z-index:1;animation:bob 6s ease-in-out infinite;}
-    .crest::after{content:"";position:absolute;inset:-12px;border-radius:36px;
-      border:1px solid rgba(255,106,26,.28);animation:halo 3.4s ease-out infinite;}
-    @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
-    @keyframes halo{0%{transform:scale(.9);opacity:.8;}100%{transform:scale(1.34);opacity:0;}}
-
-    .ring{width:36px;height:36px;border:3px solid rgba(255,106,26,.18);border-top-color:#ff6a1a;
-      border-radius:50%;animation:spin .85s linear infinite;}
-    @keyframes spin{to{transform:rotate(360deg);}}
-    #splash p{color:#c3d0ea;font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:.75;}
-
-    /* Schermo di ripiego se il portale non si carica (mostrato solo se serve) */
-    #fallback{
-      position:fixed;inset:0;z-index:20;display:none;
-      flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;
-      padding:env(safe-area-inset-top) 28px env(safe-area-inset-bottom);
-      background:linear-gradient(180deg,#0a1a2e 0%,#050c18 100%);
-    }
-    #fallback h2{font-size:18px;color:#fff;}
-    #fallback p{font-size:14px;color:#c3d0ea;line-height:1.55;max-width:330px;opacity:.85;}
-    #fallback a{display:inline-block;margin-top:6px;padding:13px 24px;
-      background:linear-gradient(135deg,#ff7a1a,#ff5e00);color:#fff;text-decoration:none;
-      border-radius:12px;font-weight:700;font-size:15px;box-shadow:0 10px 26px rgba(255,106,26,.4);}
-
-    @media(prefers-reduced-motion:reduce){.crest img,.crest::after,.ring{animation:none;}}
-  </style>
-</head>
-<body>
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <script>
-    var URL_APP = "https://script.google.com/macros/s/AKfycbxiiWnOe9cjxiwLIGkhqRUMiPruu1XRGOcXw6yhMT0qw0kutEJN2qdTRqVXPF2wb3s/exec";
-  </script>
-
-  <iframe id="app" title="FIRS ADMIN" allow="clipboard-read; clipboard-write; camera; microphone"></iframe>
-
-  <div id="splash">
-    <div class="crest">
-      <img src="https://raw.githubusercontent.com/Andrea91x/immagini-UWR/cf9e13f6240e9fe83e99be32db149476337eb038/Logo-Firs.jpeg" alt="FIRS UWR">
-    </div>
-    <div class="ring"></div>
-    <p>Apertura del portale… <span style="opacity:.45">v3</span></p>
-  </div>
-
-  <div id="fallback">
-    <h2>Il portale non si apre</h2>
-    <p>Assicurati che la Web App sia distribuita con <b>"Chi ha accesso: Chiunque"</b>. In alternativa aprilo a tutto schermo:</p>
-    <a id="fallbackLink" href="#" target="_blank" rel="noopener">Apri il portale ↗</a>
-  </div>
-
-  <script>
+    // Collegamento con Google. Il portale chiama google.script.run come sempre: qui la
+    // chiamata diventa una richiesta al server, che controlla ogni volta chi sei.
+    // In questa pagina non c'è niente di segreto, e niente di segreto va aggiunto.
     (function () {
-      var iframe   = document.getElementById('app');
-      var splash   = document.getElementById('splash');
-      var fallback = document.getElementById('fallback');
-      var fbLink   = document.getElementById('fallbackLink');
+      var SERVER = 'https://script.google.com/macros/s/AKfycbxiiWnOe9cjxiwLIGkhqRUMiPruu1XRGOcXw6yhMT0qw0kutEJN2qdTRqVXPF2wb3s/exec';
 
-      // Misura le safe-area (px) e le passa al portale via URL: dentro l'iframe
-      // quei valori valgono zero, quindi ci pensa il wrapper a comunicarle.
-      function insetPx(side){
-        var d=document.createElement('div');
-        d.style.cssText='position:fixed;left:0;top:0;width:1px;height:env(safe-area-inset-'+side+');visibility:hidden;pointer-events:none;';
-        document.body.appendChild(d);
-        var v=Math.round(d.getBoundingClientRect().height);
-        d.parentNode.removeChild(d);
-        return v;
-      }
-      // Le zone sicure a volte valgono 0 se lette subito: rimisuro finche'
-      // non danno un valore (fino a ~1s), POI apro il portale con i valori giusti.
-      var _sat = 0, _sab = 0;
-      function _misuraEApri(tentativo) {
-        _sat = insetPx('top'); _sab = insetPx('bottom');
-        if (_sat === 0 && _sab === 0 && tentativo < 8) {
-          return requestAnimationFrame(function(){ _misuraEApri(tentativo + 1); });
-        }
-        var _url = URL_APP + (URL_APP.indexOf('?')>-1?'&':'?') + 'sat=' + _sat + '&sab=' + _sab;
-        fbLink.href = _url;
-        iframe.src  = _url;   // carica il portale passando le zone sicure misurate
-      }
-      requestAnimationFrame(function(){ _misuraEApri(0); });
-
-      // Canale di riserva: spedisce le stesse misure DENTRO il portale con un
-      // messaggio diretto, ripetuto per ~12 secondi (il portale vive in una
-      // doppia scatola di Google e impiega qualche secondo a essere pronto).
-      function inviaMisure() {
-        var msg = { firsSafeArea: true, sat: _sat, sab: _sab };
-        try { iframe.contentWindow.postMessage(msg, '*'); } catch (e) {}
-        try {
-          var fr = iframe.contentWindow.frames;
-          for (var i = 0; i < fr.length; i++) { try { fr[i].postMessage(msg, '*'); } catch (e2) {} }
-        } catch (e) {}
-      }
-      var _nInvii = 0;
-      var _timerMisure = setInterval(function () {
-        inviaMisure();
-        if (++_nInvii >= 40) clearInterval(_timerMisure);
-      }, 300);
-      iframe.addEventListener('load', inviaMisure);
-
-      // Nasconde lo splash quando il portale ha finito di caricare
-      iframe.addEventListener('load', function () {
-        splash.classList.add('hidden');
-        setTimeout(function () { splash.style.display = 'none'; }, 500);
+      // Mai dentro il sito di qualcun altro, e nessun messaggio accettato da altre finestre.
+      if (window.top !== window.self) { document.documentElement.style.display = 'none'; return; }
+      // L'unico accettato è quello del "ponte": la paginetta invisibile di Google qui sotto.
+      var ponte = null, attese = {}, ultimo = 0;
+      window.addEventListener('message', function (ev) {
+        ev.stopImmediatePropagation();
+        if (ponte || !ev.data || ev.data.firsPonte !== true || !ev.ports[0]) return;
+        if (!ev.source || ev.source.top !== window || !/^https:\/\/[\w-]+-script\.googleusercontent\.com$/.test(ev.origin)) return;
+        ponte = ev.ports[0];
+        ponte.onmessage = function (m) {
+          var a = attese[m.data.id]; delete attese[m.data.id];
+          if (a) a(m.data);
+        };
+      });
+      document.addEventListener('DOMContentLoaded', function () {
+        var f = document.createElement('iframe');
+        f.src = SERVER + '?page=ponte';
+        f.title = 'Collegamento'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
+        f.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none;';
+        document.body.appendChild(f);
       });
 
-      // Ripiego: se dopo 12 s non si è caricato nulla, mostra l'aiuto
-      setTimeout(function () {
-        if (splash.style.display !== 'none') {
-          splash.style.display = 'none';
-          fallback.style.display = 'flex';
+      // Due strade per lo stesso server: il ponte è la più veloce, ma ci mette un paio di
+      // secondi ad aprirsi. Finché non è pronto si usa la richiesta diretta, così non si aspetta.
+      function invia(nome, args) {
+        if (ponte) return new Promise(function (fatto) {
+          var id = ++ultimo;
+          attese[id] = fatto;
+          ponte.postMessage({ id: id, fn: nome, args: args });
+        });
+        // Corpo di testo semplice: il browser non deve chiedere prima il permesso (un viaggio in meno).
+        return fetch(SERVER, { method: 'POST', credentials: 'omit', cache: 'no-store', body: JSON.stringify({ fn: nome, args: args }) })
+          .then(function (r) { return r.json(); });
+      }
+
+      function chiamata(ok, ko) {
+        return new Proxy({}, { get: function (_, nome) {
+          if (nome === 'withSuccessHandler') return function (f) { return chiamata(f, ko); };
+          if (nome === 'withFailureHandler') return function (f) { return chiamata(ok, f); };
+          return function () {
+            invia(nome, Array.prototype.slice.call(arguments))
+              .then(function (r) { if (!r || r.ok !== true) throw new Error('server'); return r.dati; })
+              .then(function (dati) { if (ok) setTimeout(function () { ok(dati); }, 0); },
+                    function (err)  { if (ko) setTimeout(function () { ko(err); }, 0); });
+          };
+        } });
+      }
+      window.google = { script: { run: chiamata(null, null) } };
+    })();
+  </script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --primary: #ff6600; --bg: #0a1629; --card-bg: #112240; --text: #ffffff;
+        --text-secondary: #8892b0; --success: #28a745; --view: #3b82f6;
+        --danger: #dc3545; --warning: #ffc107; --blue: #1d4ed8;
+        /* Zone sicure iPhone: valori veri dal wrapper GitHub via URL, default 0 */
+        --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      body { font-family: 'Montserrat', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: calc(20px + var(--sat)) 20px calc(70px + var(--sab)); display: flex; flex-direction: column; align-items: center; }
+      input, select, textarea { font-size: 16px !important; }
+      header { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; width: 100%; }
+      .logo { width: 120px; height: auto; margin-bottom: 10px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+      h2 { margin: 0 0 10px 0; font-size: 20px; letter-spacing: 1px; }
+      .refresh-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 15px; padding: 5px 15px; cursor: pointer; font-size: 15px; transition: all 0.3s; display: flex; align-items: center; justify-content: center; }
+      .refresh-btn:active { background: rgba(255,255,255,0.3); transform: scale(0.95); }
+
+      /* Livello 1: gruppi */
+      .group-tabs { display: flex; width: 100%; max-width: 400px; gap: 6px; margin-bottom: 12px; }
+      .group-tab { flex: 1; padding: 12px 6px; border: none; border-radius: 10px; background: rgba(255,255,255,0.05); color: var(--text-secondary); font-family: inherit; font-weight: 700; font-size: 12.5px; cursor: pointer; transition: 0.2s; }
+      .group-tab.active { background: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(255,102,0,0.28); }
+      /* Livello 2: sotto-voci del gruppo scelto */
+      .sub-tabs { display: flex; flex-wrap: wrap; width: 100%; max-width: 400px; gap: 7px; margin-bottom: 20px; }
+      .sub-tab { padding: 9px 14px; border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; background: rgba(255,255,255,0.03); color: var(--text-secondary); font-family: inherit; font-weight: 600; font-size: 12.5px; cursor: pointer; transition: 0.15s; }
+      .sub-tab.active { border-color: var(--primary); background: rgba(255,102,0,0.14); color: #fff; }
+      .sub-tab:active { transform: scale(0.96); }
+      .n-tab { display: inline-block; min-width: 18px; padding: 1px 5px; margin-left: 3px; border-radius: 9px; background: var(--danger); color: #fff; font-size: 11px; text-align: center; }
+
+      .view-section { width: 100%; max-width: 400px; display: none; }
+      .view-section.active { display: block; animation: fadeIn 0.3s; }
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+      .card { background-color: var(--card-bg); border-radius: 12px; padding: 16px; margin-bottom: 15px; position: relative; }
+      .card-anomalia { border-left: 5px solid var(--danger); }
+      .card h3 { margin: 0 0 5px 0; font-size: 16px; word-break: break-all; }
+      .card p { margin: 3px 0; color: var(--text-secondary); font-size: 13px; }
+
+      .btn-group { display: flex; gap: 8px; margin-top: 12px; align-items: stretch; }
+      .btn { flex: 1; padding: 10px; border: 2px solid transparent; border-radius: 8px; font-family: inherit; font-weight: bold; cursor: pointer; text-align: center; font-size: 12px; text-decoration: none; line-height: 1.3; display: flex; align-items: center; justify-content: center; }
+      .btn-view { background: transparent; color: var(--view); border-color: var(--view); }
+      .btn-approve { background: var(--success); color: white; }
+      .btn-resolve { background: var(--text-secondary); color: white; }
+
+      .search-box { width: 100%; padding: 12px; border-radius: 8px; border: 2px solid var(--card-bg); background: rgba(255,255,255,0.05); color: white; margin-bottom: 20px; outline: none; }
+      .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-top: 5px; }
+      .badge-red { background: rgba(220, 53, 69, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+      .badge-yellow { background: rgba(255, 193, 7, 0.2); color: var(--warning); border: 1px solid var(--warning); }
+
+      .loader { border: 4px solid rgba(255,255,255,0.1); border-top: 4px solid var(--primary); border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 30px auto; }
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      .empty-state { text-align: center; margin-top: 40px; }
+
+      .powered-by { position: fixed; bottom: calc(15px + var(--sab)); right: 15px; font-size: 10px; font-weight: bold; color: var(--primary); background: rgba(10, 22, 41, 0.85); padding: 6px 12px; border-radius: 20px; z-index: 9999; }
+
+      /* ── Schermata di accesso: stessa del portale atleti (stili copiati da lì, vedi applica.py) ── */
+    #login-box {
+      --primary:#ff6a1a; --prim-2:#ffb066;
+      --prim-d:rgba(255,106,26,0.13); --prim-g:rgba(255,106,26,0.30);
+      --bg:#050b17; --surf:#12213d; --surf2:#1b2f52;
+      --text:#eef3ff; --soft:#c6d3ee; --muted:#7c90b4;
+      --ok:#22c55e; --ok-d:rgba(34,197,94,0.13);
+      --err:#ef4444; --err-d:rgba(239,68,68,0.11);
+      --warn:#f59e0b; --warn-d:rgba(245,158,11,0.13);
+      --blue:#2563eb; --line:rgba(255,255,255,0.09);
+      --r:18px; --r-sm:11px;
+      font-family:'DM Sans',sans-serif; color:var(--text); -webkit-font-smoothing:antialiased; }
+    #login-box input { font-family:inherit; }
+    .f-label { display:block; font-size:10px; font-weight:700; color:var(--muted); letter-spacing:1.1px; text-transform:uppercase; margin-bottom:6px; }
+    .f-input { width:100%; padding:12px 14px; background:rgba(5,11,23,0.55); border:1px solid var(--line); border-radius:var(--r-sm); color:var(--text); outline:none; margin-bottom:14px; transition:border-color .2s, box-shadow .2s, background .2s; }
+    .f-input::placeholder { color:rgba(124,144,180,0.65); }
+    .f-input:focus { border-color:var(--primary); box-shadow:0 0 0 3px var(--prim-d); background:rgba(5,11,23,0.8); }
+    .btn-cta { width:100%; padding:14px; background:linear-gradient(135deg, var(--primary), var(--prim-2)); color:#fff; font-family:'Exo 2',sans-serif; font-size:14px; font-weight:700; border:none; border-radius:var(--r-sm); cursor:pointer; letter-spacing:.4px; box-shadow:0 8px 22px var(--prim-g), inset 0 1px 0 rgba(255,255,255,.25); transition:transform .15s, box-shadow .2s, opacity .2s; }
+    .btn-cta:hover { box-shadow:0 12px 28px var(--prim-g), inset 0 1px 0 rgba(255,255,255,.25); transform:translateY(-1px); }
+    .btn-cta:active { transform:scale(.98); }
+    .btn-cta:disabled { background:#27324e; box-shadow:none; cursor:not-allowed; opacity:.75; transform:none; }
+    /* ══════════════ LOGIN — oceano profondo ══════════════ */
+    .login-wrap { display:flex; flex-direction:column; align-items:center; min-height:100vh; padding:48px 20px 40px; }
+    .login-inner { width:100%; max-width:340px; }
+    .login-err { color:#fca5a5; font-size:12px; text-align:center; margin-top:10px; display:none; }
+
+    /* Il login occupa l'intero schermo (stesso meccanismo del login admin,
+       che risulta centrato perfetto): position:fixed inset:0.
+       NB: la vecchia regola aggiuntiva sul login aveva uno spazio di troppo
+       nel selettore e non si applicava mai (per questo il blocco stava
+       attaccato in alto): e' stata rimossa e integrata qui. */
+    #login-box { position:fixed; inset:0; z-index:12000; min-height:0; overflow:hidden; background:#040a15;
+        padding:calc(36px + var(--sat)) 20px calc(50px + var(--sab)); }
+    #login-box .login-inner { position:relative; z-index:2; text-align:center; margin-top:auto; margin-bottom:auto; }
+
+    .login-bg { position:absolute; inset:0; z-index:0; overflow:hidden; }
+    .login-bg-grad { position:absolute; inset:0; background:
+        radial-gradient(120% 90% at 50% -25%, #1d5a80 0%, rgba(29,90,128,0) 45%),
+        radial-gradient(90% 60% at 50% 124%, rgba(255,106,26,0.15) 0%, rgba(255,106,26,0) 55%),
+        linear-gradient(180deg, #113250 0%, #0a1a30 48%, #040a15 100%); }
+    .login-rays { position:absolute; top:-12%; left:50%; width:160%; height:80%; transform:translateX(-50%); transform-origin:50% 0%;
+        background: conic-gradient(from 180deg at 50% 0%, rgba(255,255,255,0) 0deg, rgba(173,216,255,.07) 12deg, rgba(255,255,255,0) 26deg, rgba(173,216,255,.055) 40deg, rgba(255,255,255,0) 56deg, rgba(173,216,255,.07) 72deg, rgba(255,255,255,0) 90deg);
+        filter:blur(6px); opacity:.75; animation:lg-sway 14s ease-in-out infinite; }
+    .login-bubbles { position:absolute; inset:0; pointer-events:none; }
+    .login-bubbles span { position:absolute; bottom:-40px; border-radius:50%; background:radial-gradient(circle at 30% 28%, rgba(255,255,255,.55), rgba(159,178,208,.12)); animation:lg-rise linear infinite; }
+    @keyframes lg-sway { 0%,100%{transform:translateX(-50%) rotate(-2.2deg);} 50%{transform:translateX(-50%) rotate(2.2deg);} }
+    @keyframes lg-rise { 0%{transform:translateY(0) translateX(0);opacity:0;} 12%{opacity:1;} 88%{opacity:1;} 100%{transform:translateY(-106vh) translateX(22px);opacity:0;} }
+
+    /* Logo QUADRATO (immagine intera) con doppio bordo pulsante */
+    .login-crest { position:relative; display:inline-block; margin-bottom:24px; }
+    .login-crest img { width:116px; height:auto; border-radius:24px; display:block;
+        border:2.5px solid rgba(255,106,26,.62);
+        box-shadow:0 0 0 8px rgba(255,106,26,.07), 0 22px 54px rgba(0,0,0,.68);
+        position:relative; z-index:1; animation:lg-bob 6s ease-in-out infinite; }
+    .login-crest::after  { content:""; position:absolute; inset:-13px; border-radius:37px; border:1px solid rgba(255,106,26,.3);  animation:lg-halo 3.4s ease-out infinite; }
+    .login-crest::before { content:""; position:absolute; inset:-5px;  border-radius:29px; border:1px solid rgba(255,106,26,.16); animation:lg-halo 3.4s ease-out .9s infinite; }
+    @keyframes lg-halo { 0%{transform:scale(.9);opacity:.8;} 100%{transform:scale(1.34);opacity:0;} }
+    @keyframes lg-bob  { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+
+    .login-eyebrow { font-family:'Exo 2',sans-serif; font-size:10.5px; font-weight:700; letter-spacing:4px; text-transform:uppercase; color:var(--soft); margin-bottom:10px; }
+    #login-box .login-brand { font-family:'Exo 2',sans-serif; font-weight:800; font-size:50px; line-height:.94; letter-spacing:1.5px; margin:0 0 8px;
+        background:linear-gradient(180deg,#ffffff 0%,#c9dcf6 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+    #login-box .login-brand span { -webkit-text-fill-color:var(--primary); color:var(--primary); }
+    #login-box .login-sub { font-size:10.5px; color:var(--primary); letter-spacing:3px; text-transform:uppercase; margin-bottom:28px; opacity:.9; }
+
+    #login-box .login-card { border:1px solid transparent; border-radius:22px; padding:26px 22px; text-align:left;
+        background: linear-gradient(rgba(13,27,50,.72), rgba(10,21,40,.78)) padding-box,
+                    linear-gradient(165deg, rgba(255,255,255,.22), rgba(255,255,255,.05) 38%, rgba(255,106,26,.3)) border-box;
+        box-shadow:0 30px 66px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.07);
+        backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+    #login-box .btn-cta { position:relative; overflow:hidden; margin-top:6px; display:flex; align-items:center; justify-content:center; gap:8px; font-size:14.5px; letter-spacing:.3px; }
+    #login-box .btn-cta .lg-arw { display:inline-block; transition:transform .2s ease; }
+    #login-box .btn-cta:not(:disabled):hover .lg-arw { transform:translateX(5px); }
+    #login-box .btn-cta::before { content:""; position:absolute; top:0; left:-130%; width:60%; height:100%; background:linear-gradient(100deg, transparent, rgba(255,255,255,.38), transparent); transform:skewX(-18deg); transition:left .55s ease; }
+    #login-box .btn-cta:not(:disabled):hover::before { left:130%; }
+
+    .login-foot { margin-top:22px; font-size:11.5px; color:var(--soft); opacity:.65; display:flex; align-items:center; justify-content:center; gap:7px; }
+    .login-foot .ldot { width:5px; height:5px; border-radius:50%; background:#4ade80; box-shadow:0 0 7px #4ade80; flex-shrink:0; }
+
+    #login-box { overflow-y:auto; -webkit-overflow-scrolling:touch; }   /* sui telefoni piccoli si arriva a "Registrati" scorrendo */
+    #login-box .login-bg { position:fixed; }
+    .lg-reveal { opacity:0; transform:translateY(18px); animation:lg-surface .85s cubic-bezier(.22,.61,.36,1) forwards; }
+    .lg-d1{animation-delay:.04s;} .lg-d2{animation-delay:.16s;} .lg-d3{animation-delay:.29s;} .lg-d4{animation-delay:.42s;}
+    @keyframes lg-surface { to { opacity:1; transform:none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .login-rays, .login-crest img, .login-crest::before, .login-crest::after { animation:none; }
+      .lg-reveal { animation:none; opacity:1; transform:none; }
+      #login-box .btn-cta::before { display:none; }
+    }
+    @media (max-width:360px) {
+      .login-crest img { width:100px; }
+      #login-box .login-brand { font-size:44px; }
+    }
+    @media (max-height:720px) {
+      .login-crest { margin-bottom:16px; }
+      .login-crest img { width:96px; }
+      #login-box .login-brand { font-size:42px; }
+      #login-box .login-sub { margin-bottom:18px; }
+    }
+    /* Si deve capire subito che non è il portale: fascia in alto e targa arancione piena */
+    #login-box::before { content:"AREA ADMIN"; position:fixed; top:0; left:0; right:0; z-index:3; padding:calc(7px + var(--sat)) 0 7px; text-align:center;
+        background:rgba(255,106,26,.995); /* non del tutto piena: con il colore pieno Chrome taglia il fondo della scena */ color:#1a0b00; font:800 13px 'Exo 2',sans-serif; letter-spacing:3px; }
+    #login-box { padding-top:calc(48px + var(--sat)); }
+    .adm-targa { display:table; margin:0 auto 12px; padding:9px 24px 10px 28px; border-radius:14px; background:var(--primary); color:#1a0b00;
+        font:800 46px/1 'Exo 2',sans-serif; letter-spacing:4px; box-shadow:0 12px 34px rgba(0,0,0,.5); }
+    .adm-sotto { margin-bottom:24px; font-size:14px; font-weight:600; color:var(--text); text-shadow:0 1px 8px rgba(2,16,28,.8); }
+    @media (max-height:720px) { .adm-targa { font-size:36px; } .adm-sotto { margin-bottom:16px; } }
+      .al-input { width: 100%; padding: 12px 14px; background: rgba(7,17,32,0.7); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; color: var(--text); outline: none; margin-bottom: 15px; transition: border-color .15s, box-shadow .15s; }
+      .al-input::placeholder { color: #5b6b86; }
+      .al-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,102,0,0.15); }
+      .al-logout { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: var(--text-secondary); border-radius: 15px; padding: 5px 14px; cursor: pointer; font-size: 12px; font-weight: bold; }
+
+      .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10, 22, 41, 0.85); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 10000; opacity: 0; transition: opacity 0.3s ease; }
+      .modal-overlay.show { opacity: 1; }
+      .modal-content-box { background: var(--card-bg); border: 2px solid var(--primary); border-radius: 15px; padding: 25px; width: 85%; max-width: 320px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.8); transform: translateY(-20px); transition: transform 0.3s ease; }
+      .modal-overlay.show .modal-content-box { transform: translateY(0); }
+      .modal-text { font-size: 14px; margin-bottom: 20px; color: white; line-height: 1.5; }
+
+      /* ══════════════ MODALE PDF (stessa esperienza del portale atleti) ══════════════ */
+      .pdf-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; height: 100dvh; background: rgba(0,0,0,.93); z-index: 10001; display: none; flex-direction: column; padding-top: var(--sat); }
+      .pdf-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--card-bg); border-bottom: 1px solid rgba(255,102,0,.35); flex-shrink: 0; }
+      .pdf-bar span { font-family: 'Exo 2', sans-serif; font-size: 14px; font-weight: 700; color: var(--primary); }
+      .pdf-close { background: transparent; border: none; color: var(--text); font-size: 22px; cursor: pointer; line-height: 1; }
+      .pdf-overlay iframe { flex: 1; min-height: 0; width: 100%; height: 100%; border: none; }
+
+      .form-field { margin-bottom: 12px; }
+      .form-field label { display: block; font-size: 11px; color: var(--text-secondary); font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+      .form-input { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: white; outline: none; }
+      .form-input:focus { border-color: var(--primary); }
+
+      input[type="date"] { -webkit-appearance: none; appearance: none; height: 46px; text-align: left; position: relative; }
+      input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+      input[type="date"]::-webkit-calendar-picker-indicator { margin-left: auto; opacity: 0.6; filter: invert(0.8); }
+
+      .btn-full { width: 100%; padding: 12px; border: 2px solid transparent; border-radius: 8px; background: var(--primary); color: white; font-weight: bold; font-size: 14px; cursor: pointer; }
+      .btn-danger-full { width: 100%; padding: 12px; border: 2px solid transparent; border-radius: 8px; background: var(--danger); color: white; font-weight: bold; font-size: 13px; cursor: pointer; margin-top: 4px; }
+      .torneo-admin-card { background: var(--card-bg); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; border-left: 4px solid var(--primary); }
+      .torneo-admin-card h3 { margin: 0 0 6px; font-size: 16px; }
+
+      /* ── Visualizzazione risposte (stile portale atleti) ── */
+      .ta-si-box { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 4px 12px; margin: 4px 0 10px; }
+      .ta-si-title { font-size: 9px; color: #4ade80; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; padding: 7px 0 3px; }
+      .ta-ruolo-row { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+      .ta-ruolo-row:last-child { border-bottom: none; }
+      .ta-ruolo-key { flex-shrink: 0; width: 52px; text-align: center; }
+      .ta-ruolo-ico { font-size: 16px; line-height: 1; }
+      .ta-ruolo-cnt { font-size: 9px; font-weight: bold; margin-top: 3px; }
+      .ta-ruolo-people { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 30px; }
+      .ta-chip { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.04); border-radius: 20px; padding: 2px 9px 2px 2px; }
+      .ta-chip img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: rgba(255,255,255,0.08); flex-shrink: 0; }
+      .ta-chip span { font-size: 11.5px; color: var(--text-secondary); }
+      .ta-chip .cal { font-size: 9px; font-weight: bold; }
+      .ta-empty-mini { font-size: 10px; color: var(--text-secondary); font-style: italic; }
+
+      .ta-sec { margin-top: 10px; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 9px; }
+      .ta-sec-col { margin-bottom: 8px; }
+      .ta-sec-hd { display: flex; align-items: center; gap: 6px; font-size: 9px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 5px; }
+      .ta-sec-hd .cnt { margin-left: auto; background: rgba(255,255,255,0.06); border-radius: 10px; padding: 1px 7px; font-size: 9px; }
+      .ta-sec-hd.forse { color: #fbbf24; }
+      .ta-sec-hd.no { color: #f87171; }
+      .ta-sec-people { display: flex; flex-wrap: wrap; gap: 4px; }
+      .ta-mini { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.03); border-radius: 16px; padding: 2px 8px 2px 2px; }
+      .ta-mini img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; background: rgba(255,255,255,0.08); flex-shrink: 0; }
+      .ta-mini span { font-size: 10.5px; color: var(--text-secondary); }
+
+      /* ── Sezione "Non hanno risposto" a comparsa ── */
+      .ta-nr-toggle { width: 100%; margin-top: 10px; padding: 9px 11px; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; background: rgba(255,255,255,0.02); color: var(--text-secondary); font-size: 12px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-family: inherit; }
+      .ta-nr-toggle:active { background: rgba(255,255,255,0.06); }
+      .ta-nr-toggle .arrow { transition: transform 0.2s; }
+      .ta-nr-toggle.open .arrow { transform: rotate(180deg); }
+      .ta-nr-body { display: none; margin-top: 8px; }
+      .ta-nr-body.open { display: block; }
+      .ta-nr-people { display: flex; flex-wrap: wrap; gap: 4px; }
+      .torneo-admin-meta { font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
+
+      .giorno-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06); transition: opacity 0.2s; }
+      .giorno-toggle { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: bold; min-width: 88px; cursor: pointer; user-select: none; }
+      .giorno-toggle input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+      .giorno-orari { display: flex; align-items: center; gap: 5px; }
+      .giorno-orari input[type="time"] { padding: 7px 6px; width: 108px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: white; outline: none; }
+      .giorno-orari input[type="time"]:disabled { opacity: 0.4; }
+      .giorno-orari input[type="time"]:focus { border-color: var(--primary); }
+      .giorno-orari input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(0.8); opacity: 0.6; }
+
+      /* ── Ordini divisa ── */
+      .ord-riga { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); padding: 7px 0; font-size: 13px; }
+      .ord-riga:last-of-type { border-bottom: none; }
+      .ord-riga .on { color: white; font-weight: bold; flex: 1; }
+      .ord-riga .oa { white-space: nowrap; }
+      .ord-riga .od { font-size: 11px; color: var(--text-secondary); white-space: nowrap; }
+    </style>
+  <style>
+    html { background:#0a1629; overscroll-behavior-y:none; }
+  </style>
+</head>
+  <body>
+    <script>
+      // Riceve dal wrapper GitHub le zone sicure dell'iPhone (?sat / ?sab)
+      // e le mette nelle variabili CSS. Senza wrapper restano 0.
+      (function(){
+        function applica(loc){
+          try {
+            var p = (loc && loc.parameter) || {};
+            var sat = parseInt(p.sat, 10); if (isNaN(sat) || sat < 0 || sat > 120) sat = 0;
+            var sab = parseInt(p.sab, 10); if (isNaN(sab) || sab < 0 || sab > 60)  sab = 0;
+            var r = document.documentElement.style;
+            r.setProperty('--sat', sat + 'px');
+            r.setProperty('--sab', sab + 'px');
+          } catch(e) {}
         }
-      }, 12000);
+        // Valori scritti dal SERVER (doGet) dentro la pagina prima di inviarla:
+        // il canale piu' affidabile, attivo dal primo disegno della pagina.
+        var SAT_SRV = 0, SAB_SRV = 0; // SAFE_AREA_SRV
+        if (SAT_SRV || SAB_SRV) applica({ parameter: { sat: SAT_SRV, sab: SAB_SRV } });
+
+        function tenta(){
+          try {
+            if (window.google && google.script && google.script.url && google.script.url.getLocation) {
+              google.script.url.getLocation(applica); return true;
+            }
+          } catch(e) {}
+          return false;
+        }
+        // Canale di riserva: il wrapper manda le stesse misure con un messaggio
+      // diretto (postMessage). Cosi' arrivano SEMPRE, anche quando la lettura
+      // dell'indirizzo non risponde dentro la sandbox di Google.
+      window.addEventListener('message', function(ev){
+        var d = ev && ev.data;
+        if (d && d.firsSafeArea === true) applica({ parameter: { sat: d.sat, sab: d.sab } });
+      });
+      if (!tenta()) window.addEventListener('load', tenta);
+      })();
+    </script>
+  <!-- ══════════════ ATTESA DELL'ACCESSO ══════════════
+       Si vede solo a chi è già connesso, mentre il server risponde: nella pagina di accesso, al posto di email
+       e password, la palla entra nel canestro sul fondo della piscina. La disegna la scheda grafica: nessuna
+       immagine da scaricare. Non rallenta l'ingresso: parte dopo l'invio della richiesta e si interrompe appena
+       arriva la risposta. Se il telefono non può disegnarla restano la scritta e i puntini. -->
+  <style>
+    /* La scena sta dietro a tutta la pagina: in alto sfuma nello sfondo, sotto diventa il fondo della piscina */
+    html #login-box #auto-login-card { padding:0; background:none; border:0; box-shadow:none; animation-delay:0s; animation-duration:.4s;
+      -webkit-backdrop-filter:none; backdrop-filter:none; }
+    #attesa-scena { position:absolute; inset:0; width:100%; height:100%; opacity:0; pointer-events:none; }
+    #attesa-scena.on { opacity:1; transition:opacity .35s ease-out; }
+    .att-vista { display:none; height:clamp(170px, 100vh - 545px, 330px); }   /* il posto del canestro nella pagina */
+    .scena .att-vista { display:block; }
+    .scena .att-stato, .scena ~ .login-foot { text-shadow:0 1px 10px rgba(2,16,28,.9), 0 0 3px rgba(2,16,28,.7); }
+    .scena ~ .login-foot { opacity:.9; }
+    /* Telefono in orizzontale: senza stemma, così il canestro ci sta */
+    @media (max-height:520px) { .login-inner:has(.scena) .login-crest, .login-inner:has(.scena) .login-eyebrow, .login-inner:has(.scena) .nt-augurio { display:none !important; } }
+    .att-stato { padding:15px 16px 17px; text-align:center; }
+    .att-gia { font-family:'Exo 2',sans-serif; font-size:17px; font-weight:700; line-height:1.3; color:var(--text); }
+    .att-load { display:flex; align-items:center; justify-content:center; gap:9px; margin-top:5px; font-size:14px; color:var(--soft); }
+    /* I puntini si muovono sempre: servono a far capire che sta caricando */
+    .att-punti { display:inline-flex; gap:6px; }
+    .att-punti i { width:8px; height:8px; border-radius:50%; background:var(--primary); animation:att-punto 1.1s ease-in-out infinite; }
+    .att-punti i:nth-child(2) { animation-delay:.16s; } .att-punti i:nth-child(3) { animation-delay:.32s; }
+    @keyframes att-punto { 0%,65%,100% { transform:translateY(0); opacity:.35; } 30% { transform:translateY(-6px); opacity:1; } }
+    @media (prefers-reduced-motion: reduce) { .att-punti i { animation-name:att-luce; } @keyframes att-luce { 0%,65%,100% { opacity:.25; } 30% { opacity:1; } } }
+  </style>
+  <script>
+    var _attesa = (function () {
+      var GIRO = 3.0;          // secondi tra una palla e la successiva
+      var gl = null, giro = 0, attiva = false, avvio = 0, generazione = 0;
+      function scheda() { return document.getElementById('auto-login-card'); }
+
+      // ── Scena: un solo rettangolo, tutto calcolato per ogni punto ──
+      var VS = 'attribute vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }';
+      var FS = [
+        'precision highp float;',
+        'uniform vec2 uRis; uniform float uT, uMezzo, uColpo; uniform vec3 uCam, uPalla; uniform mat3 uVista, uRot; uniform sampler2D uScritta; uniform float uVis, uSu, uAlto;',
+        'const float R=1.95, RB=1.45, H=4.5, K=(1.95-1.45)/4.5, RP=0.98, MURO=-5.2;',
+        'const vec3 LUCE=vec3(0.16,0.96,0.22);',
+        // Riflessi di luce che la superficie dell'acqua disegna su fondo e oggetti
+        'float riflessi(vec2 q){',
+        '  vec2 p=mod(q*0.62,6.28318)-250.0; vec2 i=p; float c=1.0, k=uT*0.55+23.0;',
+        '  for(int n=0;n<4;n++){ float t=k*(1.0-3.5/float(n+1));',
+        '    i=p+vec2(cos(t-i.x)+sin(t+i.y), sin(t-i.y)+cos(t+i.x));',
+        '    c+=1.0/length(vec2(p.x/(sin(i.x+t)/0.005), p.y/(cos(i.y+t)/0.005))); }',
+        '  c=1.17-pow(c/4.0,1.4); return min(pow(abs(c),8.0),1.6); }',
+        'vec2 luceSu(vec3 p){ return p.xz-LUCE.xz/LUCE.y*p.y; }',
+        'vec3 acqua(float y){ return mix(vec3(0.012,0.075,0.150), vec3(0.055,0.30,0.42), smoothstep(-2.0,17.0,y)); }',
+        'float riga(float x, float w, float px){ x=abs(fract(x)-0.5); return smoothstep(0.5-w-px,0.5-w+px,x); }',
+        // Canestro a barrette, più stretto in basso: quanta barra c'è in questo punto, e come è girata la sua superficie tonda
+        'float barrette(vec3 p, vec3 n, float cs, float px, out vec3 nb){',
+        '  float a=atan(p.x,p.z)/6.28318*16.0, f=(fract(a)-0.5)*0.3927*(RB+K*p.y), w=0.066/max(cs,0.30);',
+        '  float u=clamp(f/w,-1.0,1.0); vec3 fuori=normalize(vec3(p.x,0.0,p.z));',
+        '  nb=normalize(n*sqrt(1.0-u*u*0.96)+vec3(fuori.z,0.0,-fuori.x)*u); return 1.0-smoothstep(w-px,w+px,abs(f)); }',
+        'vec3 scuro(vec3 p, float ca){ return vec3(0.010,0.030,0.055)*(1.0+1.6*ca); }',   // il fondo del canestro
+        'vec3 metallo(vec3 p, vec3 n, vec3 rd, float ca, float dentro){',
+        '  vec3 rf=reflect(rd,n); float env=smoothstep(-0.75,0.95,rf.y+0.35*rf.x);',
+        '  vec3 c=mix(vec3(0.06,0.13,0.17), vec3(0.62,0.78,0.83), env);',
+        '  c+=vec3(1.0,1.15,1.15)*pow(max(dot(rf,normalize(vec3(0.42,0.62,0.66))),0.0),9.0)*0.95;',
+        '  c+=vec3(0.45,0.80,0.85)*ca*(0.20+0.5*max(dot(n,LUCE),0.0));',
+        '  c*=mix(0.55,1.0,smoothstep(0.0,H*0.8,p.y))*(1.0-0.35*smoothstep(H-0.8,H-0.2,p.y));',
+        '  c*=mix(0.30,1.12,smoothstep(0.05,0.85,abs(dot(n,rd)))); return c*(1.0-0.50*dentro); }',
+        'float toro(vec3 p){ p.y-=H; return length(vec2(length(p.xz)-R,p.y))-0.265; }',
+        'void main(){',
+        '  vec2 uv=(gl_FragCoord.xy*2.0-uRis)/uRis.y; float pr=2.0*uMezzo/uRis.y;',   // pr = ampiezza di un punto
+        '  vec3 rd=normalize(uVista*vec3((uv-vec2(0.0,uSu))*uMezzo,-1.0)), ro=uCam;',
+        // fondo e parete piastrellati
+        '  float tf=rd.y<0.0?-ro.y/rd.y:1e4, tm=rd.z<0.0?(MURO-ro.z)/rd.z:1e4;',
+        '  bool pav=tf<tm; float t=min(min(tf,tm),90.0); vec3 p=ro+rd*t; vec3 col;',
+        '  float px=pr*t; vec2 g=pav?p.xz:p.xy; float obl=pav?max(-rd.y,0.12):max(-rd.z,0.12);',
+        '  float fuga=max(riga(g.x/1.5,0.016,px/1.5),riga(g.y/1.5,0.016,px/1.5/obl));',
+        '  vec2 id=floor(g/1.5); float var0=fract(sin(dot(id,vec2(12.9,78.2)))*43758.5);',
+        '  vec3 tile=mix(vec3(0.10,0.33,0.43),vec3(0.13,0.385,0.485),var0);',
+        // linea scura di corsia, che corre sul fondo e sale sulla parete
+        '  float linea=1.0-smoothstep(0.0,px*1.5,abs(g.x)-3.75)*1.0; linea*=smoothstep(-px*1.5,0.0,abs(g.x)-3.0);',
+        '  tile=mix(tile,vec3(0.022,0.085,0.17),linea*0.75);',
+        '  tile=mix(tile,tile*0.55,fuga*0.8);',
+        '  float ca=riflessi(luceSu(p)*(pav?1.0:0.8)+(pav?vec2(0.0):vec2(0.0,p.y*0.35)));',
+        '  float faro=exp(-dot(p.xz,p.xz)*0.020);',
+        '  float l=pav?0.50+0.75*faro:0.20+0.034*p.y;',
+        '  if(pav){ float d=length(p.xz)-RB; l*=1.0-0.62*exp(-max(d,0.0)*2.0);',                     // ombra del canestro
+        '    vec2 so=p.xz+LUCE.xz/LUCE.y*H*0.5; l*=1.0-0.16*smoothstep(3.2,1.2,length(so));',
+        '    vec2 sp=p.xz-uPalla.xz+LUCE.xz/LUCE.y*uPalla.y; l*=1.0-0.50*smoothstep(RP+0.25+uPalla.y*0.10,RP*0.35,length(sp)); }',
+        '  else l*=1.0-0.35*exp(-p.y*0.7);',
+        '  col=tile*l*(0.72+0.9*ca)+vec3(0.10,0.30,0.32)*ca*(pav?0.55*(0.4+faro):0.22)*l;',
+        '  float neb=1.0-exp(-max(t-11.0,0.0)*0.060); col=mix(col,acqua(p.y+2.0),clamp(neb,0.0,0.94));',
+        // canestro: distanza del raggio dall'asse, così i bordi restano morbidi
+        '  float ry=RB+K*ro.y, A=dot(rd.xz,rd.xz)-K*K*rd.y*rd.y, B=dot(ro.xz,rd.xz)-K*rd.y*ry, C=dot(ro.xz,ro.xz)-ry*ry;',
+        '  float disc=B*B-A*C, tc=-B/A, s=sqrt(max(disc,0.0))/A; float ad=smoothstep(-1.0,1.0,disc/(A*3.4)/(pr*tc));',
+        '  vec3 pa=ro+rd*(tc-s), pb=ro+rd*(tc+s); float pc=pr*tc;',
+        '  float tb=-(ro.y-0.10)/rd.y; vec3 pf=ro+rd*tb;',
+        '  if(tb>0.0&&length(pf.xz)<RB+0.2){ float cf0=riflessi(luceSu(pf)); vec2 so=pf.xz-uPalla.xz; col=mix(col,scuro(pf,cf0)*(1.0-0.6*uVis*smoothstep(1.3,0.2,length(so))*smoothstep(3.5,1.0,uPalla.y)),1.0-smoothstep(-pc*2.0,pc*2.0,length(pf.xz)-RB)); }',
+        '  vec3 nb; if(ad>0.0&&pb.y>-0.1&&pb.y<H){ vec3 n=-normalize(vec3(pb.x,0.0,pb.z)); float cs=abs(dot(n,rd)), k=barrette(pb,n,cs,pc/max(cs,0.2),nb);',
+        '    float so=smoothstep(2.3,0.7,length(pb-uPalla))*uVis; if(k>0.0) col=mix(col,metallo(pb,nb,rd,riflessi(luceSu(pb)*1.3),1.0)*(1.0-0.5*so),ad*k);',
+        '    col=mix(col,scuro(pb,0.2)*0.8,ad*(1.0-smoothstep(-pc,pc,pb.y-0.30))); }',
+        // bordo rosso imbottito: metà dietro alla palla, metà davanti
+        '  vec3 co=ro-vec3(0.0,H,0.0); float cb0=dot(co,rd), vic=dot(co,co)-cb0*cb0;',
+        '  float tt=-cb0-2.3, dm=1e3, tq=tt; if(vic<5.3) for(int i=0;i<44;i++){ float d=toro(ro+rd*tt); if(d<dm){ dm=d; tq=tt; } if(d<0.0008||tt>2.3-cb0) break; tt+=max(d*0.96,0.002); }',
+        '  float ab=1.0-smoothstep(0.0,pc*1.4,dm); vec3 pt=ro+rd*tq, cb2=vec3(0.0);',
+        '  if(ab>0.0){ vec3 q=vec3(pt.x,0.0,pt.z); q*=R/max(length(q),0.01); q.y=H; vec3 n=normalize(pt-q); float cr=riflessi(luceSu(pt)*1.2);',
+        '    float dl=0.30+0.75*max(dot(n,LUCE),0.0); vec3 base=vec3(1.05,0.030,0.028);',
+        '    cb2=base*dl*(0.62+0.75*cr)+vec3(0.8,0.95,1.0)*pow(max(dot(reflect(rd,n),LUCE),0.0),26.0)*0.45;',
+        '    cb2+=vec3(0.06,0.18,0.23)*pow(1.0-max(dot(n,-rd),0.0),3.0);',
+        '    cb2*=1.0-0.55*uVis*smoothstep(0.75,0.0,length(pt-uPalla)-RP); cb2+=base*uColpo*0.9; }',
+        '  if(pt.z<0.0) col=mix(col,cb2,ab);',
+        // palla da pallanuoto
+        '  vec3 oc=ro-uPalla; float b=dot(oc,rd), dd=length(oc+rd*-b); float ap=1.0-smoothstep(-1.0,1.0,(dd-RP)/(pr*-b));',
+        '  float tp=-b-sqrt(max(RP*RP-dd*dd,0.0)); vec3 pp=ro+rd*tp; ap*=uVis;',
+        '  if(ap>0.0){ vec3 n=normalize(pp-uPalla), o=uRot*n; float cp=riflessi(luceSu(pp)*1.15);',
+        '    float w=pc/max(dot(n,-rd),0.2);',
+        '    vec3 base=vec3(1.30,0.62,0.0);',                                                       // tinta unita
+        '    if(abs(o.z)>0.45){ vec2 q=vec2(o.x*sign(o.z),o.y)/vec2(1.16,0.58)+0.5; if(q.x>0.0&&q.x<1.0&&q.y>0.0&&q.y<1.0) base=mix(base,vec3(0.10,0.115,0.16),texture2D(uScritta,q).r*0.72); }',
+        '    float dentro=smoothstep(H+0.9,H-1.6,uPalla.y); float dl=0.36+0.90*max(dot(n,LUCE)*0.85+0.15,0.0);',
+        '    dl*=1.0-dentro*0.30; vec3 c=base*dl*(0.66+0.75*cp*(1.0-0.6*dentro));',
+        '    c*=mix(vec3(1.12,0.92,0.7),vec3(1.0),smoothstep(-0.8,0.3,n.y));',
+        '    float fr=pow(1.0-max(dot(n,-rd),0.0),3.0); c+=vec3(0.06,0.24,0.28)*fr*(0.35+0.65*n.y*0.5+0.3)*(1.0-0.6*dentro);',
+        '    c+=vec3(0.95,1.0,1.0)*(pow(max(dot(reflect(rd,n),LUCE),0.0),42.0)*0.75)*(1.0-0.7*dentro);',
+        '    col=mix(col,c,ap); }',
+        // barrette davanti: la palla si vede scendere dentro
+        '  ad*=smoothstep(-pc,pc,pa.y-0.02); if(ad>0.0&&pa.y<H){ vec3 n=normalize(vec3(pa.x,0.0,pa.z)); float cs=abs(dot(n,rd)), k=barrette(pa,n,cs,pc/max(cs,0.2),nb);',
+        '    if(k>0.0) col=mix(col,metallo(pa,nb,rd,riflessi(vec2(pa.x*0.9+pa.z*0.3,pa.y*0.8)+luceSu(pa)*0.3),0.0),k*ad);',
+        '    vec3 sb=scuro(pa,riflessi(luceSu(pa)))+vec3(0.05,0.13,0.17)*pow(max(n.z*0.8+n.x*0.5,0.0),6.0)*0.5; sb+=vec3(0.06,0.16,0.20)*smoothstep(0.05,0.0,abs(pa.y-0.28));',
+        '    col=mix(col,sb,ad*(1.0-smoothstep(-pc,pc,pa.y-0.30))); }',
+        '  if(pt.z>=0.0) col=mix(col,cb2,ab);',
+        // raggi di sole che scendono dalla superficie
+        '  float yy=gl_FragCoord.y/uRis.y; vec2 so=vec2(uv.x*1.0-0.55,uv.y-1.9); float ang=so.x/-so.y;',
+        '  float rg=sin(ang*17.0+uT*0.42)*0.5+sin(ang*31.0-uT*0.31+1.7)*0.32+sin(ang*53.0+uT*0.53)*0.18;',
+        '  col+=vec3(0.10,0.29,0.33)*smoothstep(0.15,1.0,rg*0.5+0.5)*smoothstep(0.15,1.0,yy)*0.80*(1.0-0.75*max(ap,ab));',
+        '  col+=vec3(0.02,0.10,0.12)*pow(yy,2.5);',
+        '  col*=max(1.0-0.55*dot(uv*vec2(0.55,0.62),uv*vec2(0.55,0.62)),0.45);',
+        '  col*=0.60; col=mix(vec3(dot(col,vec3(0.3,0.6,0.1))),col,1.22); col=max(col,0.0);',
+        '  col=col*(2.51*col+0.06)/(col*(2.43*col+0.59)+0.14); col=pow(clamp(col,0.0,1.0),vec3(0.4545));',
+        '  col+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5)/255.0;',
+        '  float al=max(1.0-smoothstep(uAlto-0.12,min(uAlto+0.36,1.0),yy),ap); gl_FragColor=vec4(col*al,al); }'
+      ].join('\n');
+
+      // ── Bolle e pulviscolo ──
+      var VB = 'attribute vec4 b; varying float a; void main(){ gl_Position=vec4(b.xy,0.,1.); gl_PointSize=b.z; a=b.w; }';
+      var FB = 'precision mediump float; varying float a; void main(){ vec2 q=gl_PointCoord*2.-1.; float r=length(q);' +
+        'float o=smoothstep(1.,.88,r); float bordo=smoothstep(.45,.95,r); float lu=smoothstep(.34,.0,length(q-vec2(-.36,-.42)));' +
+        'float lb=smoothstep(.55,.95,r)*smoothstep(.1,.9,dot(q,vec2(.5,.75)));' +
+        'float f=a<0.?-a*smoothstep(1.,0.,r):a*o*(.10+.50*bordo+.9*lu+.35*lb); gl_FragColor=vec4(vec3(.80,.96,1.)*f,f*.35); }';
+
+      // ── Percorso della palla: secondo, x, altezza ──
+      var VIA = [[0,5.6,8.2],[.45,3.25,9.15],[.85,1.15,8.6],[1.15,.12,6.65],[1.38,-.08,4.3],[1.68,-.18,1.65],[1.86,-.10,1.27],[2.1,.04,1.12],[3.0,.06,1.10],[3.01,.06,1.10]];
+      function palla(t) {
+        var i = 1; while (i < VIA.length - 2 && VIA[i][0] < t) i++;
+        var a = VIA[Math.max(i-2,0)], b = VIA[i-1], c = VIA[i], d = VIA[i+1], h = c[0]-b[0], u = Math.min(Math.max((t-b[0])/h,0),1), r = [];
+        for (var k = 1; k < 3; k++) {
+          var m0 = (c[k]-a[k])/(c[0]-a[0]||1)*h, m1 = (d[k]-b[k])/(d[0]-b[0])*h, u2 = u*u, u3 = u2*u;
+          r.push((2*u3-3*u2+1)*b[k] + (u3-2*u2+u)*m0 + (-2*u3+3*u2)*c[k] + (u3-u2)*m1);
+        }
+        return [r[0], r[1], 0];
+      }
+      function caso(n) { var x = Math.sin(n*127.1+11.7)*43758.5453; return x - Math.floor(x); }
+
+      function programma(vs, fs) {
+        var p = gl.createProgram();
+        [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]].forEach(function (x) { var s = gl.createShader(x[0]); gl.shaderSource(s,x[1]); gl.compileShader(s); gl.attachShader(p,s); });
+        gl.linkProgram(p); return p;
+      }
+
+      function prepara(gen) {
+        var cv = document.getElementById('attesa-scena'), nuovo = cv.cloneNode(false);   // tela nuova: quella di prima è stata liberata
+        nuovo.className = ''; cv.parentNode.replaceChild(nuovo, cv); cv = nuovo;
+        gl = cv.getContext('webgl', { alpha:true, antialias:false, depth:false, powerPreference:'high-performance' });
+        if (!gl) { spegni(); return; }
+        var qui = gl, P = programma(VS, FS), Q = programma(VB, FB), par = gl.getExtension('KHR_parallel_shader_compile');
+        // La scheda grafica prepara il disegno per conto suo: intanto la pagina resta libera.
+        (function aspetta() {
+          if (gen !== generazione) return;
+          if (par && !qui.isContextLost() && !qui.getProgramParameter(P, par.COMPLETION_STATUS_KHR)) { requestAnimationFrame(aspetta); return; }
+          if (!qui.getProgramParameter(P, qui.LINK_STATUS) || !qui.getProgramParameter(Q, qui.LINK_STATUS)) { spegni(); return; }
+          disegna(cv, qui, P, Q, gen);
+        })();
+      }
+
+      function disegna(cv, gl, P, Q, gen) {
+        var U = {}; ['uRis','uT','uMezzo','uColpo','uCam','uPalla','uVista','uRot','uScritta','uVis','uSu','uAlto'].forEach(function (n) { U[n] = gl.getUniformLocation(P, n); });
+        var quad = gl.createBuffer(), punti = gl.createBuffer(), N = 130, dati = new Float32Array(N*4);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+        var aP = gl.getAttribLocation(P,'p'), aB = gl.getAttribLocation(Q,'b');
+        gl.disable(gl.DEPTH_TEST);
+        // La scritta sulla palla
+        var sc = document.createElement('canvas'), c = sc.getContext('2d'); sc.width = 512; sc.height = 256;
+        c.fillStyle = '#000'; c.fillRect(0,0,512,256); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.font = "800 178px 'Exo 2', Arial, sans-serif"; c.fillText('FIRS', 256, 138, 440);
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sc); gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+        var ferma = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var dens = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3), nit = Math.min(dens, Math.sqrt(2.6e6/(cv.clientWidth*cv.clientHeight||1))), inizio = 0, prec = 0, lenti = 0, conta = 0, W, H;
+
+        function quadro(ora) {
+          if (gen !== generazione || gl.isContextLost()) return;
+          if (!inizio) { inizio = ora; cv.className = 'on'; }
+          // Telefono lento: meno punti da calcolare, così resta fluida
+          var dt = ora - prec; prec = ora;
+          if (++conta > 4 && dt < 400) { lenti = lenti*.85 + dt*.15; if (lenti > 42 && nit > 1.3) { nit *= .8; lenti = 16; conta = -3; } }
+          W = Math.round(cv.clientWidth*nit); H = Math.round(cv.clientHeight*nit); if (!W || !H) { giro = requestAnimationFrame(quadro); return; }
+          if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+          scena(ferma ? 1.02 : (ora-inizio)/1000 + .10);
+          if (!ferma || ora-inizio < 1200) giro = requestAnimationFrame(quadro);
+        }
+
+        function scena(T) {
+          var t = T % GIRO, n = Math.floor(T/GIRO), asp = W/H;
+          // Il canestro sta nel posto lasciato libero nella pagina, qualunque sia lo schermo
+          var posto = scheda().firstElementChild.getBoundingClientRect(), alta = cv.clientHeight, mezzo = .335*alta/posto.height;
+          var su = 1 - (posto.top+posto.bottom)/alta, largo = Math.min(Math.max(1, (mezzo*asp*16.2+1.3)/5.6), 1.9);
+          var o = Math.sin(T*.35)*.05, cam = [Math.sin(o)*16.2, 8.6+Math.sin(T*.5)*.15, Math.cos(o)*16.2], mira = [0,4.6,0];
+          // terna della camera
+          var z = unita([cam[0]-mira[0],cam[1]-mira[1],cam[2]-mira[2]]), x = unita([z[2],0,-z[0]]), y = [z[1]*x[2]-z[2]*x[1], z[2]*x[0]-z[0]*x[2], z[0]*x[1]-z[1]*x[0]];
+          function proietta(p) {
+            var d = [p[0]-cam[0],p[1]-cam[1],p[2]-cam[2]], pz = -(d[0]*z[0]+d[1]*z[1]+d[2]*z[2]);
+            return [(d[0]*x[0]+d[1]*x[1]+d[2]*x[2])/pz/mezzo/asp, (d[0]*y[0]+d[1]*y[1]+d[2]*y[2])/pz/mezzo + su, H/(pz*mezzo)];
+          }
+          var pal = palla(t); pal[0] *= entra(t, largo); var v = Math.min(t,1.6);
+          var g = (v-1.0)*.85, i1 = -.16+(v-1.0)*.62, cg = Math.cos(g), sg = Math.sin(g), ci = Math.cos(i1), si = Math.sin(i1), cx = Math.cos(.10), sx = -Math.sin(.10);
+          // giro su se stessa, inclinazione, e un po' rivolta verso chi guarda dall'alto
+          var X = [ci*cg, -si, ci*sg], Y = [si*cg, ci, si*sg], Z = [-sg, 0, cg], Y2 = [], Z2 = [];
+          for (var q = 0; q < 3; q++) { Y2[q] = Y[q]*cx - Z[q]*sx; Z2[q] = Y[q]*sx + Z[q]*cx; }
+          gl.viewport(0,0,W,H); gl.disable(gl.BLEND); gl.useProgram(P);
+          gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP,2,gl.FLOAT,false,0,0);
+          gl.uniform2f(U.uRis,W,H); gl.uniform1f(U.uT,T); gl.uniform1f(U.uMezzo,mezzo);
+          gl.uniform1f(U.uColpo, t > 1.3 ? Math.exp(-(t-1.3)*3.6)*Math.min((t-1.3)*14,1) : 0);
+          gl.uniform3fv(U.uCam,cam); gl.uniform3fv(U.uPalla,pal);
+          gl.uniformMatrix3fv(U.uVista,false,[x[0],x[1],x[2],y[0],y[1],y[2],z[0],z[1],z[2]]);
+          gl.uniformMatrix3fv(U.uRot,false,X.concat(Y2,Z2)); gl.uniform1i(U.uScritta,0);
+          gl.uniform1f(U.uVis, Math.min(Math.max((2.95-t)/.35,0), t*4, 1)); gl.uniform1f(U.uSu,su); gl.uniform1f(U.uAlto, 1-posto.top/alta);
+          gl.drawArrays(gl.TRIANGLES,0,3);
+
+          var k = 0;
+          function punto(p, r, a) {
+            var q = proietta(p), i = 4*k++;
+            dati[i] = q[0]; dati[i+1] = q[1]; dati[i+2] = Math.max(q[2]*r, 1.5); dati[i+3] = a;
+          }
+          var j, e, s, eta, p0, c1, c2, c3;
+          for (j = 0; j < 34; j++) {                                   // scia dietro la palla
+            s = n*40+j; e = j/34*1.35; eta = t-e; c1 = caso(s); c2 = caso(s+.37); c3 = caso(s+.71);
+            if (eta < 0 || eta > 1.25) continue;
+            p0 = palla(e); p0[0] *= entra(e, largo); var ang = c2*6.283;
+            punto([p0[0]+Math.cos(ang)*.75+Math.sin(eta*7+c1*6)*.10, p0[1]+.45+c3*.5+eta*(1.9+c1*1.8), .5+Math.sin(ang)*.5], .07+c1*c1*.24, .95*Math.min(eta*9,1)*Math.max(1-eta/1.25,0));
+          }
+          for (j = 0; j < 52; j++) {                                   // sbuffo quando entra nel canestro
+            s = n*90+j+500; c1 = caso(s); c2 = caso(s+.37); c3 = caso(s+.71); var c4 = caso(s*1.7+3.3); eta = t-1.34-c4*c4*.85; if (eta < 0) continue;
+            var dur = .55+c3*.75; if (eta > dur) continue;
+            var a2 = c2*6.283, rr = Math.sqrt(caso(s*2.3+9.1))*1.5, larg = 1-eta*.12+eta*eta*.25;
+            punto([Math.cos(a2)*rr*larg+Math.sin(eta*6+c1*9)*.12, 4.5+eta*(2.2+c1*4.2), Math.sin(a2)*rr*.8], .06+c1*c1*c1*.40, (.55+.4*c2)*Math.min(eta*8,1)*Math.min((dur-eta)*3,1));
+          }
+          for (j = 0; j < 40 && k < N; j++) {                          // pulviscolo sospeso
+            c1 = caso(j+.13); c2 = caso(j+.57); c3 = caso(j+.91);
+            punto([(c1-.5)*13+Math.sin(T*.2+c3*9)*.5, (c2*17+T*(.08+c3*.12))%17, (c3-.5)*7+2], .05+c3*.09, -.16-c1*.22);
+          }
+          gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(Q);
+          gl.bindBuffer(gl.ARRAY_BUFFER, punti); gl.bufferData(gl.ARRAY_BUFFER, dati, gl.DYNAMIC_DRAW);
+          gl.enableVertexAttribArray(aB); gl.vertexAttribPointer(aB,4,gl.FLOAT,false,0,0); gl.drawArrays(gl.POINTS,0,k);
+        }
+        function entra(t, largo) { return 1 + (largo-1)*Math.max(1-t/1.1,0); }   // parte sempre da fuori del riquadro
+        function unita(v) { var l = Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]); return [v[0]/l,v[1]/l,v[2]/l]; }
+        giro = requestAnimationFrame(quadro);
+      }
+
+      function spegni() {
+        attiva = false; generazione++; cancelAnimationFrame(giro); clearTimeout(avvio);
+        scheda().classList.remove('scena'); document.getElementById('attesa-scena').className = '';
+        var e = gl && gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); gl = null;
+      }
+
+      return {
+        inizia: function () {
+          if (attiva) return;
+          spegni(); attiva = true; var gen = generazione;
+          scheda().classList.add('scena');
+          // Dopo l'invio della richiesta di accesso, mai prima
+          avvio = setTimeout(function () { try { prepara(gen); } catch(e) { spegni(); } }, 0);
+        },
+        fine: function () { if (attiva) spegni(); }
+      };
     })();
   </script>
 
-</body>
+    <!-- SCHERMATA DI LOGIN ADMIN (mostrata finché non si autentica) -->
+  <div class="login-wrap" id="login-box">
+    <div class="login-bg" aria-hidden="true">
+      <div class="login-bg-grad"></div>
+      <div class="login-rays"></div>
+      <div class="login-bubbles" id="login-bubbles"></div>
+      <canvas id="attesa-scena"></canvas>
+    </div>
+    <div class="login-inner">
+      <div class="login-crest lg-reveal lg-d1">
+        <img src="https://raw.githubusercontent.com/Andrea91x/immagini-UWR/cf9e13f6240e9fe83e99be32db149476337eb038/Logo-Firs.jpeg" alt="Stemma FIRS UWR">
+      </div>
+      <div class="login-eyebrow lg-reveal lg-d2">FIRS UWR</div>
+      <div class="adm-targa lg-reveal lg-d2">ADMIN</div>
+      <div class="adm-sotto lg-reveal lg-d2">Gestione squadra, non è il portale atleti</div>
+      <div class="login-card lg-reveal lg-d3" id="auto-login-card" style="display:none;">
+        <div class="att-vista"></div>
+        <div class="att-stato" role="status">
+          <div class="att-gia">Stai entrando come admin</div>
+          <div class="att-load">Loading <span class="att-punti" aria-hidden="true"><i></i><i></i><i></i></span></div>
+        </div>
+      </div>
+      <div class="login-card lg-reveal lg-d3" id="login-card">
+        <form id="al-form" autocomplete="on" onsubmit="return false;">
+          <label class="f-label" for="al-email">Email</label>
+          <input class="f-input" type="email" id="al-email" name="email" placeholder="nome@esempio.com" autocomplete="username" autocapitalize="none" autocorrect="off" inputmode="email">
+          <label class="f-label" for="al-pw">Password</label>
+          <input class="f-input" type="password" id="al-pw" name="password" placeholder="La tua password" autocomplete="current-password">
+          <button class="btn-cta" id="al-btn" type="submit">Entra come admin <span class="lg-arw">→</span></button>
+        </form>
+        <label style="display:flex;align-items:center;gap:7px;margin-top:12px;font-size:12px;color:var(--soft);">
+          <input type="checkbox" id="chk-ricordami" checked style="width:auto;margin:0;"> Resta connesso su questo dispositivo
+        </label>
+        <div class="login-err" id="al-error" role="alert"></div>
+      </div>
+      <div class="login-foot lg-reveal lg-d4">
+        <span class="ldot"></span> Accesso riservato agli amministratori
+      </div>
+    </div>
+  </div>
+
+    <header>
+      <img src="https://raw.githubusercontent.com/Andrea91x/immagini-UWR/cf9e13f6240e9fe83e99be32db149476337eb038/Logo-Firs.jpeg" alt="FIRS Logo" class="logo">
+      <h2>FIRS Admin</h2>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <div class="refresh-btn" onclick="aggiornaDati()" id="btn-refresh">🔄 <span style="font-size: 15px; margin-left: 5px;">Refresh 🌊</span></div>
+        <button class="al-logout" onclick="logoutAdmin()" title="Esci">Esci</button>
+      </div>
+    </header>
+
+    <!-- Livello 1: i tre gruppi -->
+    <div class="group-tabs">
+      <button id="grp-cert" class="group-tab active" onclick="apriGruppo('cert')">🩺 Certificati</button>
+      <button id="grp-att"  class="group-tab"        onclick="apriGruppo('att')">🤿 Attività</button>
+      <button id="grp-ord"  class="group-tab"        onclick="apriGruppo('ord')">🛒 Ordini</button>
+    </div>
+
+    <!-- Livello 2: le voci del gruppo scelto (visibile solo quella del gruppo attivo) -->
+    <div class="sub-tabs" id="sub-cert">
+      <button class="sub-tab active" onclick="mostraVista('verificare',this)">📝 Da verificare</button>
+      <button class="sub-tab"        onclick="mostraVista('scadenza',this)">⏳ Scadenze</button>
+      <button class="sub-tab"        onclick="mostraVista('anomalie',this)">❓ Anomalie</button>
+      <button class="sub-tab"        onclick="mostraVista('cerca',this)">🔍 Cerca</button>
+      <button class="sub-tab"        onclick="mostraVista('richieste',this)">🙋 Richieste <span id="n-richieste" class="n-tab" style="display:none;"></span></button>
+    </div>
+    <div class="sub-tabs" id="sub-att" style="display:none;">
+      <button class="sub-tab active" onclick="mostraVista('sessioni',this)">📅 Allenamenti</button>
+      <button class="sub-tab"        onclick="mostraVista('tornei',this)">🏆 Tornei</button>
+      <button class="sub-tab"        onclick="mostraVista('notifiche',this)">🔔 Notifiche</button>
+    </div>
+    <div class="sub-tabs" id="sub-ord" style="display:none;">
+      <button class="sub-tab active" onclick="mostraVista('ordini',this,'bbosi')">🛒 BBosi</button>
+      <button class="sub-tab"        onclick="mostraVista('ordini',this,'vestiario')">👕 Vestiario</button>
+    </div>
+
+    <div id="loader" class="loader"></div>
+
+    <div id="view-verificare" class="view-section active">
+      <div id="container-verificare"></div>
+      <div id="empty-verificare" class="empty-state" style="display:none;"><h3 style="color:var(--success)">Tutto in regola! </h3></div>
+    </div>
+
+    <div id="view-scadenza" class="view-section">
+      <div id="container-scadenza"></div>
+      <div id="empty-scadenza" class="empty-state" style="display:none;"><h3 style="color:var(--success)">Nessuna Scadenza! </h3></div>
+    </div>
+
+    <div id="view-richieste" class="view-section">
+      <div id="container-richieste"></div>
+      <div id="empty-richieste" class="empty-state" style="display:none;"><h3 style="color:var(--success)">Nessuna richiesta! </h3><p style="color:var(--text-secondary)">Quando un giocatore si registra lo trovi qui.</p></div>
+    </div>
+
+    <div id="view-cerca" class="view-section">
+      <input type="text" id="search-input" class="search-box" placeholder="Scrivi il nome..." onkeyup="filtraAtleti()">
+      <!-- Barra invio certificati: compare quando almeno un atleta è selezionato -->
+      <div id="cert-toolbar" style="display:none; width:100%; max-width:400px; align-items:center; justify-content:space-between; gap:10px; background:rgba(255,102,0,0.12); border:1px solid var(--primary); border-radius:10px; padding:10px 14px; margin-bottom:12px;">
+        <span id="cert-count" style="font-size:13px; font-weight:700;">0 selezionati</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-resolve" style="font-size:12px; padding:8px 10px;" onclick="azzeraSelezioneCert()">✖</button>
+          <button class="btn btn-approve" style="font-size:12px;" onclick="apriCertModal()">✉️ Invia certificati</button>
+        </div>
+      </div>
+      <div id="container-cerca"></div>
+    </div>
+
+    <div id="view-anomalie" class="view-section">
+      <div id="container-anomalie"></div>
+      <div id="empty-anomalie" class="empty-state" style="display:none;"><h3 style="color:var(--success)">Nessuna anomalia! </h3><p style="color:var(--text-secondary)">Tutti i caricamenti sono riconosciuti.</p></div>
+    </div>
+
+    <!-- TORNEI -->
+    <div id="view-tornei" class="view-section">
+      <div class="card">
+        <h3 style="margin-bottom:14px;">➕ Nuovo Torneo</h3>
+        <div class="form-field"><label>Nome torneo</label><input type="text" id="t-nome" class="form-input" placeholder="Es: Torneo di Firenze"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-field"><label>Data inizio</label><input type="date" id="t-inizio" class="form-input"></div>
+          <div class="form-field"><label>Data fine</label><input type="date" id="t-fine" class="form-input"></div>
+        </div>
+        <div class="form-field"><label>Luogo (facoltativo)</label><input type="text" id="t-luogo" class="form-input" placeholder="Es: Piscina Nannini"></div>
+        <button class="btn-full" id="btn-crea-torneo" onclick="creaTorneoUI()">Crea Torneo</button>
+        <p id="t-status" style="font-size:12px;text-align:center;margin-top:10px;display:none;font-weight:bold;"></p>
+      </div>
+      <div id="container-tornei"></div>
+      <div id="empty-tornei" class="empty-state" style="display:none;"><p style="color:var(--text-secondary)">Nessun torneo creato.</p></div>
+    </div>
+
+    <!-- SESSIONI -->
+    <div id="view-notifiche" class="view-section">
+      <div class="card">
+        <h3 style="margin-bottom:6px;">🔔 Invia una notifica</h3>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;">Arriva subito sul telefono di chi ha attivato le notifiche nel portale. Gli altri non la ricevono.</p>
+        <div class="form-field"><label for="nf-titolo">Titolo (facoltativo)</label><input type="text" id="nf-titolo" class="form-input" maxlength="50" placeholder="FIRS UWR"></div>
+        <div class="form-field"><label for="nf-testo">Messaggio</label><textarea id="nf-testo" class="form-input" maxlength="180" rows="4" style="resize:vertical;font-family:inherit;" placeholder="Es: Stasera ci troviamo alle 19 all'ingresso" oninput="contaNotificaUI()"></textarea></div>
+        <p style="display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--text-secondary);margin:-4px 0 12px;"><span id="nf-chi">Conto i telefoni…</span><span id="nf-conta">0/180</span></p>
+        <button class="btn-full" id="btn-notifica" onclick="inviaNotificaUI()">🔔 Invia notifica</button>
+        <p id="nf-admin" style="font-size:12px;color:var(--text-secondary);margin-top:12px;"></p>
+        <p id="nf-status" role="status" style="font-size:12px;text-align:center;margin-top:10px;display:none;font-weight:bold;"></p>
+      </div>
+    </div>
+
+    <div id="view-sessioni" class="view-section">
+      <div class="card">
+        <h3 style="margin-bottom:6px;">📅 Giorni e Orari Allenamenti</h3>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">Scegli i giorni di allenamento e gli orari. Vengono mostrati agli atleti nel portale.</p>
+        <div id="config-giorni"><div class="loader"></div></div>
+        <button class="btn-full" id="btn-salva-config" style="margin-top:12px;" onclick="salvaConfigUI()">💾 Salva Giorni e Orari</button>
+        <p id="cfg-status" style="font-size:12px;text-align:center;margin-top:10px;display:none;font-weight:bold;"></p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:6px;">🧑‍🏫 Allenatore</h3>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">L'allenatore selezionato risulta sempre presente in automatico a ogni allenamento, senza bisogno di iscriversi. Lascia su "Nessuno" se al momento non c'è.</p>
+        <div id="config-allenatore"><div class="loader"></div></div>
+        <button class="btn-full" id="btn-salva-allenatore" style="margin-top:12px;" onclick="salvaAllenatoreUI()">💾 Salva Allenatore</button>
+        <p id="all-cfg-status" style="font-size:12px;text-align:center;margin-top:10px;display:none;font-weight:bold;"></p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px;">🚫 Annulla un Allenamento</h3>
+        <div class="form-field"><label>Data da annullare</label><input type="date" id="an-data" class="form-input"></div>
+        <div class="form-field"><label>Motivo</label><input type="text" id="an-motivo" class="form-input" placeholder="Es: Piscina chiusa"></div>
+        <button class="btn-danger-full" id="btn-annulla-all" onclick="annullaAllUI()">🚫 Annulla Allenamento</button>
+        <p id="an-status" style="font-size:12px;text-align:center;margin-top:10px;display:none;font-weight:bold;"></p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px;">➕ Allenamento Extra</h3>
+        <div class="form-field"><label>Data</label><input type="date" id="ex-data" class="form-input"></div>
+        <div class="form-field">
+          <label>Orario</label>
+          <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;">
+            <input type="time" id="ex-ora-i" class="form-input">
+            <span style="color:var(--text-secondary);font-size:13px;">→</span>
+            <input type="time" id="ex-ora-f" class="form-input">
+          </div>
+        </div>
+        <div class="form-field"><label>Piscina / Luogo</label><input type="text" id="ex-luogo" class="form-input" placeholder="Es: Piscina comunale"></div>
+        <div class="form-field"><label>Note (facoltativo)</label><input type="text" id="ex-note" class="form-input" placeholder="Es: Allenamento pre-torneo"></div>
+        <button class="btn-full" id="btn-extra-all" onclick="aggiungiExtraUI()">➕ Aggiungi Allenamento</button>
+        <p id="ex-status" style="font-size:12px;text-align:center;margin-top:10px;display:none;font-weight:bold;"></p>
+      </div>
+      <h3 style="width:100%;max-width:400px;font-size:14px;margin:5px 0 10px;color:var(--text-secondary);">📋 Sessioni programmate</h3>
+      <div id="container-sessioni"></div>
+      <div id="empty-sessioni" class="empty-state" style="display:none;"><p style="color:var(--text-secondary)">Nessuna sessione speciale.</p></div>
+    </div>
+
+    <!-- ORDINI DIVISA -->
+    <div id="view-ordini" class="view-section">
+      <div class="card">
+        <h3 style="margin-bottom:6px;">💰 Prezzi e Contributo Società</h3>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">Prezzi per capo (la Calotta è "a colore": Entrambi conta doppio). Il contributo si applica per persona su tutta la stagione, finché non arriva al tetto massimo.</p>
+        <div id="config-prezzi"><div class="loader"></div></div>
+        <button class="btn-full" id="btn-salva-prezzi" style="margin-top:12px;" onclick="salvaPrezziUI()">💾 Salva Prezzi e Contributo</button>
+        <p id="prezzi-status" style="font-size:12px;text-align:center;margin-top:10px;display:none;font-weight:bold;"></p>
+      </div>
+      <div class="card">
+        <h3 style="text-align:center; margin-bottom:4px;">🛒 Ordini Divisa</h3>
+        <p style="text-align:center; font-size:12px; color:var(--text-secondary);">Due sezioni: <b>BBosi</b> (divisa di gara, ordine estero) e <b>Vestiario</b> (felpa/pantaloni, interno). Ognuna col suo "Segna tutto come ORDINATO".</p>
+      </div>
+      <p id="ordini-esito" style="display:none;font-size:12px;text-align:center;font-weight:bold;color:var(--success);margin:0 0 12px;"></p>
+      <div id="container-ordini"></div>
+      <div id="empty-ordini" class="empty-state" style="display:none;"><h3 style="color:var(--success)">Nessuna richiesta in attesa!</h3><p style="color:var(--text-secondary)">Quando un atleta chiede la divisa dal portale, compare qui.</p></div>
+      <div id="container-ordini-storico"></div>
+    </div>
+
+    <div class="powered-by">⚡ powered by A.Sergi</div>
+
+    <div id="export-modal" class="modal-overlay">
+      <div class="modal-content-box">
+        <h3 style="color: var(--primary); margin-top: 0; font-size: 18px;">📤 Esporta ordine</h3>
+        <p class="modal-text" style="margin-bottom:6px;">Invia il file Excel dell'ordine <b id="export-nome-sezione"></b> a un indirizzo email.</p>
+        <input type="email" id="export-email" class="al-input" placeholder="email@esempio.com" autocapitalize="none" autocorrect="off" inputmode="email" style="margin-bottom:10px;">
+        <p id="export-status" style="font-size:12px;font-weight:bold;display:none;margin:0 0 10px;"></p>
+        <div class="btn-group" style="margin-top: 6px;">
+          <button class="btn btn-resolve" onclick="chiudiExportModal()">Annulla</button>
+          <button class="btn btn-approve" id="btn-export-invia" onclick="confermaExport()">Invia Excel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modale invio certificati selezionati in allegato -->
+    <div id="cert-modal" class="modal-overlay">
+      <div class="modal-content-box">
+        <h3 style="color: var(--primary); margin-top: 0; font-size: 18px;">✉️ Invia certificati</h3>
+        <p class="modal-text" style="margin-bottom:6px;">Invia <b id="cert-modal-count"></b> in <b>allegato</b> a un indirizzo email (es. organizzatore del torneo). Una copia va in CC alla mail FIRS.</p>
+        <input type="email" id="cert-email" class="al-input" placeholder="email@esempio.com" autocapitalize="none" autocorrect="off" inputmode="email" style="margin-bottom:10px;">
+        <p id="cert-status" style="font-size:12px;font-weight:bold;display:none;margin:0 0 10px;"></p>
+        <div class="btn-group" style="margin-top: 6px;">
+          <button class="btn btn-resolve" onclick="chiudiCertModal()">Annulla</button>
+          <button class="btn btn-approve" id="btn-cert-invia" onclick="confermaInvioCert()">Invia</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="firs-modal" class="modal-overlay">
+      <div class="modal-content-box">
+        <h3 style="color: var(--primary); margin-top: 0; font-size: 18px;">⚠️ Attenzione</h3>
+        <p id="firs-modal-text" class="modal-text">Sei sicuro?</p>
+        <div class="btn-group" style="margin-top: 15px;">
+          <button class="btn btn-resolve" onclick="chiudiModal()">Annulla</button>
+          <button class="btn btn-approve" id="firs-modal-confirm">Conferma</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pdf-overlay" id="modal-pdf">
+      <div class="pdf-bar">
+        <span>📄 Certificato Medico</span>
+        <button class="pdf-close" onclick="chiudiPdf()">✕</button>
+      </div>
+      <iframe id="pdf-iframe" src="" allowfullscreen></iframe>
+    </div>
+
+    <script>
+      var listaAtleti = [];
+      var tabCorrente = 'verificare';
+      var adminCache = { tornei:false, sessioni:false, ordini:false };
+      // Solo i capi di gara hanno numero e/o nome; felpa e pantaloni no.
+      var CON_NUMERO = ['Costume','Maglietta','Slip','Calotta'];
+      var CON_NOME   = ['Costume','Maglietta','Calotta'];
+
+      // ── AUTENTICAZIONE ADMIN ──
+      // Dopo l'accesso resta in memoria la chiave data dal server (non la password): il server
+      // la ricontrolla a ogni azione. Con "Resta connesso" la chiave è salvata su questo
+      // dispositivo e vale 30 giorni dall'ultimo ingresso; cambiando password non vale più.
+      var aEmail = '', aPassword = '';
+      var LS_ADMIN = 'firsLoginAdmin';
+      function _salvaAccesso() { try { localStorage.setItem(LS_ADMIN, JSON.stringify({ email: aEmail, chiave: aPassword })); } catch(e) {} }
+      function _cancellaAccesso() { try { localStorage.removeItem(LS_ADMIN); } catch(e) {} }
+      function _leggiAccesso() {
+        try { var d = JSON.parse(localStorage.getItem(LS_ADMIN) || 'null'); return (d && d.email && d.chiave) ? d : null; }
+        catch(e) { return null; }
+      }
+
+      // Testo che arriva dal foglio: va sempre mostrato come testo, mai come HTML
+      function _h(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+
+      // Helper unico: ogni azione admin passa da qui. Allega email+password,
+      // che il server ri-controlla nel cancello. Se la sessione non è più valida
+      // (es. password cambiata), riporta al login.
+      // Con il numero di riga viaggia anche il nome: se il foglio è cambiato nel frattempo,
+      // il server si ferma invece di agire su un altro atleta.
+      var ERR_RETE = 'Errore di connessione. Riprova.';
+      var nomiRiga = {};   // riga -> nome mostrato
+
+      // Avviso per le chiamate senza una gestione propria. Le schede si ricaricano al
+      // prossimo tocco; se più chiamate falliscono insieme, un avviso solo.
+      var _ultimoErroreRete = 0;
+      function _erroreRete() {
+        adminCache = { tornei:false, sessioni:false, ordini:false };
+        if (Date.now() - _ultimoErroreRete > 3000) alert(ERR_RETE);
+        _ultimoErroreRete = Date.now();
+      }
+      function admin(azione, params, onSuccess, onFailure) {
+        var p = params || {};
+        if (p.riga !== undefined) p.nome = nomiRiga[p.riga];
+        if (p.righe) p.nomi = p.righe.map(function(n) { return nomiRiga[n]; });
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.authError) { gestisciAccessoNegato(); return; }
+            if (onSuccess) onSuccess(res);
+          })
+          .withFailureHandler(function(err) {
+            console.error(err);
+            if (onFailure) onFailure(err); else _erroreRete();
+          })
+          .eseguiAdmin(azione, p, aEmail, aPassword);
+      }
+
+      // Le due facce della schermata di accesso: il modulo oppure l'attesa col canestro
+      function _mostraModulo(errore) {
+        _attesa.fine();
+        document.getElementById('auto-login-card').style.display = 'none';
+        document.getElementById('login-card').style.display = 'block';
+        document.getElementById('login-box').style.display = 'flex';
+        var err = document.getElementById('al-error');
+        err.innerText = errore || ''; err.style.display = errore ? 'block' : 'none';
+      }
+      function _entra(email, chiave, ricorda, dati) {
+        aEmail = email; aPassword = chiave;
+        if (ricorda) _salvaAccesso(); else _cancellaAccesso();
+        document.getElementById('al-pw').value = '';
+        _attesa.fine();
+        document.getElementById('login-box').style.display = 'none';
+        if (dati && dati.tutti) _mostraDashboard(dati); else caricaTutto();   // di solito i dati arrivano già con l'accesso
+      }
+
+      function adminLogin() {
+        var email = document.getElementById('al-email').value.trim();
+        var pw = document.getElementById('al-pw').value.trim();
+        var err = document.getElementById('al-error');
+        var btn = document.getElementById('al-btn');
+        function errore(t) { btn.disabled = false; btn.innerHTML = 'Entra come admin <span class="lg-arw">→</span>'; err.innerText = t; err.style.display = t ? 'block' : 'none'; }
+        if (btn.disabled) return;
+        if (!email || !pw) { errore('Inserisci email e password.'); return; }
+        btn.disabled = true; btn.innerText = '⏳ Accesso...'; err.style.display = 'none';
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) { errore((res && res.error) || 'Accesso negato.'); return; }
+            errore('');
+            // Senza chiave dal server si resta connessi solo finché la pagina è aperta: la password non si salva mai
+            _entra(email, res.ricorda || pw, !!res.ricorda && document.getElementById('chk-ricordami').checked, res.dati);
+          })
+          .withFailureHandler(function() { errore(ERR_RETE); })
+          .loginAdmin(email, pw);
+      }
+
+      // Riapertura con "Resta connesso": si entra da soli, con la palla nel canestro mentre si aspetta
+      function tentaAccessoSalvato() {
+        var a = _leggiAccesso();
+        if (!a) return;
+        document.getElementById('login-card').style.display = 'none';
+        document.getElementById('auto-login-card').style.display = 'block';
+        document.getElementById('al-email').value = a.email;
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.success) { _entra(a.email, res.ricorda || a.chiave, true, res.dati); return; }
+            _cancellaAccesso();
+            _mostraModulo('Sessione scaduta, accedi di nuovo.');
+          })
+          .withFailureHandler(function() { _mostraModulo('Errore di connessione. Chiudi e riapri, oppure accedi di nuovo.'); })
+          .loginAdmin(a.email, a.chiave);
+        _attesa.inizia();
+      }
+
+      function logoutAdmin() {
+        aEmail = ''; aPassword = '';
+        _cancellaAccesso();
+        adminCache = { tornei:false, sessioni:false, ordini:false };
+        document.getElementById('al-email').value = '';
+        document.getElementById('al-pw').value = '';
+        _mostraModulo();
+      }
+
+      // Accesso non più valido lato server (es. password cambiata): torna al login
+      function gestisciAccessoNegato() {
+        aEmail = ''; aPassword = '';
+        _cancellaAccesso();
+        _mostraModulo('Sessione scaduta. Effettua di nuovo il login.');
+      }
+
+      // Login agganciato all'invio del form (tap o tasto Invio)
+      document.getElementById('al-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        adminLogin();
+      });
+
+      // Bollicine d'aria sulla schermata di login (off se l'utente preferisce meno movimento)
+      (function(){
+        if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var wrap = document.getElementById('login-bubbles');
+        if (!wrap) return;
+        for (var i=0;i<14;i++){
+          var b=document.createElement('span');
+          var size=4+Math.random()*11;
+          b.style.left=(Math.random()*100)+'%';
+          b.style.width=size+'px'; b.style.height=size+'px';
+          b.style.animationDuration=(10+Math.random()*14)+'s';
+          b.style.animationDelay=(-Math.random()*20)+'s';
+          b.style.opacity=(0.05+Math.random()*0.12).toFixed(2);
+          wrap.appendChild(b);
+        }
+      })();
+
+      var modalCallback = null;
+      function firsConfirm(messaggio, callback) {
+        document.getElementById('firs-modal-text').innerHTML = messaggio;
+        modalCallback = callback;
+        var modal = document.getElementById('firs-modal');
+        modal.style.display = 'flex';
+        setTimeout(() => modal.classList.add('show'), 10);
+      }
+      function chiudiModal() {
+        var modal = document.getElementById('firs-modal');
+        modal.classList.remove('show');
+        setTimeout(() => modal.style.display = 'none', 300);
+        modalCallback = null;
+      }
+      // ── Modale esportazione ordine (chiede l'email di destinazione) ──
+      var _exportTipo = null;
+      function apriExportModal(tipo){
+        _exportTipo = tipo;
+        var ov = document.getElementById('export-modal');
+        document.getElementById('export-nome-sezione').innerText = (tipo === 'vestiario') ? 'Vestiario (felpa e pantaloni)' : 'BBosi (divisa di gara)';
+        document.getElementById('export-email').value = '';
+        var st = document.getElementById('export-status'); st.style.display='none';
+        ov.style.display='flex'; setTimeout(function(){ ov.classList.add('show'); },10);
+        setTimeout(function(){ var e=document.getElementById('export-email'); if(e) e.focus(); },120);
+      }
+      function chiudiExportModal(){
+        var ov = document.getElementById('export-modal');
+        ov.classList.remove('show'); setTimeout(function(){ ov.style.display='none'; },300);
+      }
+      function confermaExport(){
+        var email = document.getElementById('export-email').value.trim();
+        var st = document.getElementById('export-status');
+        st.style.display='block';
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { st.style.color='var(--danger)'; st.innerText='Inserisci un indirizzo email valido.'; return; }
+        var btn = document.getElementById('btn-export-invia');
+        btn.disabled = true; btn.innerText = '⏳ Invio...';
+        st.style.color='var(--text-secondary)'; st.innerText='Genero il file e invio...';
+        admin("esportaOrdine", { tipo: _exportTipo, email: email },
+          function(res){
+            btn.disabled = false; btn.innerText = 'Invia Excel';
+            if (res && res.success) {
+              st.style.color='var(--success)'; st.innerText='✅ Inviato a '+res.email+' ('+res.pezzi+' capi).';
+              setTimeout(chiudiExportModal, 1800);
+            } else {
+              st.style.color='var(--danger)'; st.innerText='❌ '+((res&&res.error)||'Errore.');
+            }
+          },
+          function(err){
+            btn.disabled = false; btn.innerText = 'Invia Excel';
+            st.style.color='var(--danger)'; st.innerText='❌ Errore di connessione.';
+          }
+        );
+      }
+
+      document.getElementById('firs-modal-confirm').addEventListener('click', function() {
+        if(modalCallback) modalCallback();
+        chiudiModal();
+      });
+
+      // Tutte le viste (gli id delle sezioni non cambiano: cambia solo il menu)
+      var VISTE = ['richieste','verificare','scadenza','cerca','anomalie','tornei','sessioni','notifiche','ordini'];
+      var _sezOrdini = 'bbosi';   // sezione ordini mostrata (bbosi/vestiario)
+
+      // Livello 1: apre un gruppo, mostra la sua riga di sotto-voci e attiva la prima
+      function apriGruppo(g) {
+        ['cert','att','ord'].forEach(function(k){
+          document.getElementById('grp-'+k).classList.toggle('active', k===g);
+          document.getElementById('sub-'+k).style.display = (k===g) ? 'flex' : 'none';
+        });
+        var primo = document.querySelector('#sub-'+g+' .sub-tab');
+        if (primo) primo.click();
+      }
+
+      // Livello 2: mostra la vista scelta (per gli ordini, anche quale sezione)
+      function mostraVista(key, btn, sezione) {
+        tabCorrente = key;
+        VISTE.forEach(function(v){
+          var el = document.getElementById('view-'+v);
+          if (el) el.classList.remove('active');
+        });
+        var view = document.getElementById('view-'+key);
+        if (view) view.classList.add('active');
+
+        if (btn) {
+          var row = btn.parentNode;
+          row.querySelectorAll('.sub-tab').forEach(function(b){ b.classList.remove('active'); });
+          btn.classList.add('active');
+        }
+
+        // Caricamento solo la prima volta (poi resta in cache)
+        if (key === 'tornei'   && !adminCache.tornei)   { caricaTorneiAdmin(); adminCache.tornei = true; }
+        if (key === 'sessioni' && !adminCache.sessioni) { caricaSessioni(); caricaConfigAllenamenti(); caricaConfigAllenatore(); adminCache.sessioni = true; }
+        if (key === 'ordini'   && !adminCache.ordini)   { caricaOrdini(); caricaConfigPrezzi(); adminCache.ordini = true; }
+
+        if (key === 'notifiche') caricaInfoNotifiche();   // sempre: il numero cambia quando qualcuno le attiva
+
+        // Ordini: mostra solo la sezione scelta (BBosi o Vestiario)
+        if (key === 'ordini') { _sezOrdini = sezione || 'bbosi'; _applicaSezioneOrdini(); }
+      }
+
+      // Mostra/nasconde le due sezioni ordini in base alla sotto-voce scelta
+      function _applicaSezioneOrdini() {
+        var b = document.getElementById('sez-bbosi');
+        var v = document.getElementById('sez-vestiario');
+        if (b) b.style.display = (_sezOrdini === 'bbosi')     ? 'block' : 'none';
+        if (v) v.style.display = (_sezOrdini === 'vestiario') ? 'block' : 'none';
+      }
+
+      // UNA SOLA chiamata per i 4 tab certificati
+      function caricaTutto() {
+        document.getElementById('loader').style.display = 'block';
+        admin("getDashboardData", {}, function(d) {
+          _mostraDashboard(d);
+        }, function() { document.getElementById('loader').style.display = 'none'; alert('Dati non caricati. Premi Refresh.'); });
+      }
+      function _mostraDashboard(d) {
+          document.getElementById('loader').style.display = 'none';
+          nomiRiga = {};
+          [d.daVerificare, d.inScadenza, d.mancanti, d.anomalie, d.tutti].forEach(function(l) { (l || []).forEach(function(a) { nomiRiga[a.riga] = a.nome; }); });
+          mostraVerificare(d.daVerificare);
+          mostraScadenze(d.inScadenza, d.mancanti);
+          preparaRicerca(d.tutti);
+          mostraAnomalie(d.anomalie);
+          mostraRichieste(d.richieste);
+      }
+
+      // ── Registrazioni in attesa ──
+      var listaRichieste = [];
+      function mostraRichieste(lista) {
+        listaRichieste = lista || [];
+        var n = document.getElementById('n-richieste');
+        n.innerText = listaRichieste.length; n.style.display = listaRichieste.length ? 'inline-block' : 'none';
+        document.getElementById('empty-richieste').style.display = listaRichieste.length ? 'none' : 'block';
+        document.getElementById('container-richieste').innerHTML = listaRichieste.map(function(r, i) {
+          var minore = r.eta !== null && r.eta < 18 ? ' <span class="badge badge-yellow">MINORENNE</span>' : '';
+          var omonimo = r.omonimo ? '<p style="color:var(--warning);">⚠️ C\'è già un atleta con questo nome, ma con un\'altra email.</p>' : '';
+          return `<div class="card" id="richiesta-${i}"><h3>${_h(r.nome)}</h3><p>📧 ${_h(r.email)}</p><p>🎂 ${_h(r.nascita)}${r.eta === null ? '' : ' (' + r.eta + ' anni)'}${minore}</p><p>🕐 Ricevuta il ${_h(r.ricevuta)}</p>${omonimo}<div class="btn-group"><button onclick="gestisciRichiesta(${i}, false)" class="btn btn-resolve">✖ Rifiuta</button><button onclick="gestisciRichiesta(${i}, true)" class="btn btn-approve">✅ Approva</button></div></div>`;
+        }).join('');
+      }
+      function gestisciRichiesta(i, approva) {
+        var r = listaRichieste[i];
+        var testo = approva
+          ? 'Vuoi approvare <b>' + _h(r.nome) + '</b>?<br><br><span style="font-size:12px;color:#8892b0;">Potrà entrare subito e riceverà una mail.</span>'
+          : 'Vuoi rifiutare <b>' + _h(r.nome) + '</b>?<br><br><span style="font-size:12px;color:#8892b0;">I suoi dati vengono cancellati. Non riceve nessuna mail.</span>';
+        firsConfirm(testo, function() {
+          var bottoni = document.querySelectorAll('#richiesta-' + i + ' button');
+          function attesa(si) { bottoni.forEach(function(b) { b.disabled = si; b.style.opacity = si ? '0.5' : '1'; }); }
+          attesa(true);
+          admin(approva ? "approvaRichiesta" : "rifiutaRichiesta", { id: r.id }, function(res) {
+            if (!res || !res.success) { attesa(false); alert('Errore: ' + ((res && res.error) || 'riprova.')); return; }
+            if (approva && !res.mailInviata) alert(r.nome + ' è approvato, ma la mail non è partita: avvisalo tu.');
+            document.getElementById('container-richieste').innerHTML = '';
+            caricaTutto();
+          }, function() { attesa(false); alert('Errore di connessione. Riprova.'); });
+        });
+      }
+
+      function mostraVerificare(atleti) {
+        document.getElementById('loader').style.display = 'none';
+        var c = document.getElementById('container-verificare'); c.innerHTML = '';
+        if (!atleti || atleti.length === 0) { document.getElementById('empty-verificare').style.display = 'block'; return; }
+        document.getElementById('empty-verificare').style.display = 'none';
+        atleti.forEach(a => {
+          var linkSicuro = String(a.linkUrl || "");
+          var btnPdf = linkSicuro.startsWith('http') ? `<button onclick="mostraPdf(this.dataset.url)" data-url="${_h(linkSicuro)}" class="btn btn-view">👁️ PDF</button>` : '';
+          c.innerHTML += `<div class="card" id="card-${a.riga}"><h3>${_h(a.nome)}</h3><p>📅 Scadenza: <b style="color:var(--primary)">${a.scadenza}</b></p><div class="btn-group">${btnPdf}<button onclick="approva(${a.riga})" class="btn btn-approve" id="btn-${a.riga}">✅ Approva</button></div></div>`;
+        });
+      }
+
+      function mostraScadenze(atleti, mancanti) {
+        var c = document.getElementById('container-scadenza'); c.innerHTML = '';
+        // Prima chi il certificato non l'ha mai consegnato
+        (mancanti || []).forEach(a => {
+          c.innerHTML += `<div class="card" style="border-left:5px solid var(--danger);"><h3 style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><span>${_h(a.nome)}</span> <span class="badge badge-red" style="white-space:nowrap;">⚠️ MANCANTE</span></h3><p>📄 Certificato mai consegnato</p><button onclick="inviaSollecito(${a.riga})" class="btn btn-view" style="width: 100%; margin-top: 10px; background-color: #2c3e50; border-color: #ff6600; color: white;" id="btn-sollecito-${a.riga}">✉️ Invia Sollecito</button></div>`;
+        });
+        if (mancanti && mancanti.length && !(atleti && atleti.length)) { document.getElementById('empty-scadenza').style.display = 'none'; return; }
+        if (!atleti || atleti.length === 0) { document.getElementById('empty-scadenza').style.display = 'block'; return; }
+        document.getElementById('empty-scadenza').style.display = 'none';
+        atleti.forEach(a => {
+          var b = (a.giorni < 0) ? `<span class="badge badge-red">⛔ SCADUTO</span>` : (a.giorni === 0) ? `<span class="badge badge-red">🚨 SCADE OGGI</span>` : (a.giorni <= 15) ? `<span class="badge badge-red">⏳ -${a.giorni} GG</span>` : `<span class="badge badge-yellow">⚠️ -${a.giorni} GG</span>`;
+          c.innerHTML += `<div class="card"><h3 style="display:flex; justify-content:space-between; align-items:center;"><span>${_h(a.nome)}</span> ${b}</h3><p>📅 Scadenza: <b>${a.scadenza}</b></p><button onclick="inviaSollecito(${a.riga})" class="btn btn-view" style="width: 100%; margin-top: 10px; background-color: #2c3e50; border-color: #ff6600; color: white;" id="btn-sollecito-${a.riga}">✉️ Invia Sollecito</button></div>`;
+        });
+      }
+
+      function mostraAnomalie(anomalie) {
+        var c = document.getElementById('container-anomalie'); c.innerHTML = '';
+        if (!anomalie || anomalie.length === 0) { document.getElementById('empty-anomalie').style.display = 'block'; return; }
+        document.getElementById('empty-anomalie').style.display = 'none';
+        anomalie.forEach(function(a) {
+          var linkSicuro = String(a.linkUrl || "");
+          var btnPdf = linkSicuro.startsWith('http') ? `<button onclick="mostraPdf(this.dataset.url)" data-url="${_h(linkSicuro)}" class="btn btn-view">👁️ Vedi PDF</button>` : '';
+          var htmlSuggeriti = "";
+          if (a.suggeriti && a.suggeriti.length > 0) {
+            htmlSuggeriti = `<p style="font-size: 12px; margin: 10px 0 5px 0; color: #ffbb00;">💡 Atleti trovati con questa mail:</p><select id="select-suggerito-${a.riga}" onchange="document.getElementById('nuovo-nome-${a.riga}').value = this.value" style="width: 100%; padding: 8px; border-radius: 6px; margin-bottom: 10px; background: #2c3e50; color: white; border: 1px solid #ff6600;"><option value="">-- Seleziona o scrivi sotto --</option>${a.suggeriti.map(nome => `<option value="${_h(nome)}">${_h(nome)}</option>`).join('')}</select>`;
+          }
+          c.innerHTML += `<div class="card card-anomalia" id="anomalia-${a.riga}"><h3>👤 ${_h(a.nome)}</h3><div style="margin-top: 15px; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px;">${htmlSuggeriti}<p style="font-size: 11px; margin: 0 0 5px 0; color: var(--text-secondary);">Nome:</p><input type="text" id="nuovo-nome-${a.riga}" value="${a.nome === "Sconosciuto" ? "" : _h(a.nome)}" style="width: 100%; padding: 10px; border-radius: 6px; border: none; margin-bottom: 10px;"><p style="font-size: 11px; margin: 0 0 5px 0; color: var(--text-secondary);">Email:</p><input type="text" id="nuovo-email-${a.riga}" value="${_h(a.email)}" style="width: 100%; padding: 10px; border-radius: 6px; border: none; margin-bottom: 10px;"><button onclick="censisci(${a.riga})" class="btn btn-approve" style="width: 100%; padding: 10px; font-size: 13px;" id="btn-censisci-${a.riga}">Salva & Approva</button></div><div class="btn-group" style="margin-top: 15px;">${btnPdf}<button onclick="risolvi(${a.riga})" class="btn btn-resolve" id="btn-risolvi-${a.riga}">Ignora</button></div></div>`;
+        });
+      }
+
+      // ── Visualizzazione PDF in-app (stesso giro del portale atleti) ──
+      function mostraPdf(url) {
+        if (!url) return;
+        var id = ''; var m = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        if (m) id = m[1]; else { m = url.match(/[?&]id=([a-zA-Z0-9_-]+)/); if (m) id = m[1]; }
+        document.getElementById('pdf-iframe').src = id ? 'https://drive.google.com/file/d/' + id + '/preview' : url;
+        document.getElementById('modal-pdf').style.display = 'flex';
+      }
+      function chiudiPdf() {
+        document.getElementById('modal-pdf').style.display = 'none';
+        document.getElementById('pdf-iframe').src = '';
+      }
+
+      // Riabilita un pulsante e spiega cosa è andato storto. Senza risposta del server: errore di rete.
+      function _sblocca(btn, testo, res) {
+        btn.disabled = false; btn.innerHTML = testo;
+        alert(res ? 'Errore: ' + (res.error || 'riprova.') : ERR_RETE);
+      }
+
+      function censisci(riga, confermato) {
+        var nome = document.getElementById('nuovo-nome-'+riga).value.trim();
+        var email = document.getElementById('nuovo-email-'+riga).value.trim();
+        if (!nome || !email) { alert("Nome ed Email sono obbligatori!"); return; }
+        var btn = document.getElementById('btn-censisci-'+riga), testo = 'Salva & Approva';
+        btn.innerHTML = '⏳ Salvataggio...'; btn.disabled = true;
+        admin("censisciAnomalia", { riga: riga, rigaAnomalia: riga, nomeInserito: nome, emailInserita: email, confermato: confermato === true }, function(res) {
+          if (res && res.success) { ricaricaDopoCancellazione(); return; }
+          if (res && res.daConfermare) {
+            btn.innerHTML = testo; btn.disabled = false;
+            firsConfirm('Esiste già <b>' + _h(res.nome) + '</b> con la mail <b>' + _h(res.emailAttuale) + '</b>.<br><br>Vuoi assegnare il certificato a questa persona? La mail di accesso non cambia.' +
+              '<br><br><span style="font-size:12px;color:#8892b0;">Se è un\'altra persona, annulla e cambia il nome.</span>', function() { censisci(riga, true); });
+            return;
+          }
+          _sblocca(btn, testo, res);
+        }, function() { _sblocca(btn, testo); });
+      }
+
+      // ── Selezione certificati da inviare (tab Cerca) ──────────────
+      // riga -> true. Azzerata a ogni ricaricamento dati: le righe del foglio
+      // possono cambiare (es. anomalie risolte) e la selezione diventerebbe stantia.
+      var _certSel = {};
+      function toggleCert(riga, on) {
+        if (on) _certSel[riga] = true; else delete _certSel[riga];
+        aggiornaCertToolbar();
+      }
+      function aggiornaCertToolbar() {
+        var n = Object.keys(_certSel).length;
+        document.getElementById('cert-toolbar').style.display = n ? 'flex' : 'none';
+        document.getElementById('cert-count').innerText = n + (n === 1 ? ' selezionato' : ' selezionati');
+      }
+      function azzeraSelezioneCert() {
+        _certSel = {};
+        aggiornaCertToolbar();
+        filtraAtleti();   // ridisegna le card con le checkbox pulite
+      }
+      function apriCertModal() {
+        var n = Object.keys(_certSel).length;
+        if (!n) return;
+        document.getElementById('cert-modal-count').innerText = n + (n === 1 ? ' certificato' : ' certificati');
+        document.getElementById('cert-email').value = '';
+        var st = document.getElementById('cert-status'); st.style.display = 'none';
+        var ov = document.getElementById('cert-modal');
+        ov.style.display = 'flex'; setTimeout(function(){ ov.classList.add('show'); }, 10);
+        setTimeout(function(){ var e = document.getElementById('cert-email'); if (e) e.focus(); }, 120);
+      }
+      function chiudiCertModal() {
+        var ov = document.getElementById('cert-modal');
+        ov.classList.remove('show'); setTimeout(function(){ ov.style.display = 'none'; }, 300);
+      }
+      function confermaInvioCert() {
+        var email = document.getElementById('cert-email').value.trim();
+        var st = document.getElementById('cert-status');
+        st.style.display = 'block';
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { st.style.color = 'var(--danger)'; st.innerText = 'Inserisci un indirizzo email valido.'; return; }
+        var righe = Object.keys(_certSel).map(Number);
+        var btn = document.getElementById('btn-cert-invia');
+        btn.disabled = true; btn.innerText = '⏳ Invio...';
+        st.style.color = 'var(--text-secondary)'; st.innerText = 'Recupero i file e invio...';
+        admin("inviaCertificatiEmail", { righe: righe, email: email },
+          function(res) {
+            btn.disabled = false; btn.innerText = 'Invia';
+            if (res && res.success) {
+              var msg = '✅ ' + res.inviati + (res.inviati === 1 ? ' certificato inviato' : ' certificati inviati') + ' a ' + res.email + '.';
+              if (res.parti > 1) msg += ' (' + res.parti + ' email)';
+              if (res.saltati && res.saltati.length) msg += ' ⚠️ Senza file: ' + res.saltati.join(', ');
+              st.style.color = 'var(--success)'; st.innerText = msg;
+              azzeraSelezioneCert();
+              setTimeout(chiudiCertModal, res.saltati && res.saltati.length ? 4500 : 2000);
+            } else {
+              st.style.color = 'var(--danger)'; st.innerText = '❌ ' + ((res && res.error) || 'Errore.');
+            }
+          },
+          function(err) {
+            btn.disabled = false; btn.innerText = 'Invia';
+            st.style.color = 'var(--danger)'; st.innerText = '❌ Errore di connessione.';
+          }
+        );
+      }
+
+      function preparaRicerca(atleti) { listaAtleti = atleti; _certSel = {}; aggiornaCertToolbar(); stampaRicerca(atleti); }
+      function filtraAtleti() {
+        var txt = document.getElementById('search-input').value.toLowerCase();
+        stampaRicerca(listaAtleti.filter(a => a.nome.toLowerCase().includes(txt)));
+      }
+      function stampaRicerca(atleti) {
+        var c = document.getElementById('container-cerca'); c.innerHTML = '';
+        if(!atleti || atleti.length === 0) { c.innerHTML = '<p style="text-align:center;color:var(--text-secondary)">Nessuno trovato.</p>'; return; }
+        atleti.forEach(function(a) {
+          var linkSicuro = String(a.linkUrl || "");
+          var btnPdf = linkSicuro.startsWith('http') ? `<button onclick="mostraPdf(this.dataset.url)" data-url="${_h(linkSicuro)}" class="btn btn-view" style="font-size: 12px;">👁️ PDF</button>` : '';
+          var isInattivo = (a.stato === "INATTIVO");
+          var badgeStato = isInattivo ? `<span class="badge badge-red" id="badge-${a.riga}">🔴 INATTIVO</span>` : `<span class="badge badge-yellow" style="background: rgba(40, 167, 69, 0.2); color: var(--success); border-color: var(--success);" id="badge-${a.riga}">🟢 ATTIVO</span>`;
+          var btnAzione = isInattivo ? `<button onclick="mettiAttivo(${a.riga})" class="btn btn-approve" style="font-size: 12px;" id="btn-azione-${a.riga}">🟢 Attiva</button>` : `<button onclick="mettiInattivo(${a.riga})" class="btn btn-resolve" style="font-size: 12px; background: var(--danger);" id="btn-azione-${a.riga}">🔴 Disattiva</button>`;
+          var check = `<input type="checkbox" ${_certSel[a.riga] ? 'checked' : ''} onchange="toggleCert(${a.riga}, this.checked)" style="width:19px;height:19px;accent-color:var(--primary);flex-shrink:0;cursor:pointer;">`;
+          c.innerHTML += `<div class="card" id="card-cerca-${a.riga}" style="padding:12px 16px; transition: 0.3s; ${isInattivo ? 'opacity: 0.6;' : 'opacity: 1;'}"><h3 style="margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center;"><span style="display:flex;align-items:center;gap:9px;">${check}${_h(a.nome)}</span> ${badgeStato}</h3><p style="margin-bottom: 5px; font-size: 13px;">📧 <a href="mailto:${_h(a.email)}" style="color:var(--view); text-decoration:none;">${_h(a.email)}</a></p><p>${a.mancante ? '<b style="color:#ff6b7a">⚠️ Certificato mancante</b>' : '📅 Scade il: <b style="color:white">' + a.scadenza + '</b>'}</p><div class="btn-group" style="margin-top: 10px;">${btnPdf}${btnAzione}</div></div>`;
+        });
+      }
+
+      function mettiInattivo(riga) {
+        firsConfirm("Vuoi disattivare questo atleta?<br><br><span style='font-size:12px; color:#8892b0;'>Non riceverà più le mail di sollecito.</span>", function() {
+          var btn = document.getElementById('btn-azione-'+riga); btn.innerHTML = '⏳...'; btn.disabled = true;
+          admin("disattivaAtleta", { riga: riga }, function(res) {
+            if(res && res.success) {
+              document.getElementById('card-cerca-'+riga).style.opacity = '0.6';
+              document.getElementById('badge-'+riga).outerHTML = `<span class="badge badge-red" id="badge-${riga}">🔴 INATTIVO</span>`;
+              document.getElementById('btn-azione-'+riga).outerHTML = `<button onclick="mettiAttivo(${riga})" class="btn btn-approve" style="font-size: 12px;" id="btn-azione-${riga}">🟢 Attiva</button>`;
+              var atleta = listaAtleti.find(x => x.riga === riga); if(atleta) atleta.stato = "INATTIVO";
+            } else _sblocca(btn, '🔴 Disattiva', res);
+          }, function() { _sblocca(btn, '🔴 Disattiva'); });
+        });
+      }
+      function mettiAttivo(riga) {
+        var btn = document.getElementById('btn-azione-'+riga); btn.innerHTML = '⏳...'; btn.disabled = true;
+        admin("attivaAtleta", { riga: riga }, function(res) {
+          if(res && res.success) {
+            document.getElementById('card-cerca-'+riga).style.opacity = '1';
+            document.getElementById('badge-'+riga).outerHTML = `<span class="badge badge-yellow" style="background: rgba(40, 167, 69, 0.2); color: var(--success); border-color: var(--success);" id="badge-${riga}">🟢 ATTIVO</span>`;
+            document.getElementById('btn-azione-'+riga).outerHTML = `<button onclick="mettiInattivo(${riga})" class="btn btn-resolve" style="font-size: 12px; background: var(--danger);" id="btn-azione-${riga}">🔴 Disattiva</button>`;
+            var atleta = listaAtleti.find(x => x.riga === riga); if(atleta) atleta.stato = "APPROVATO";
+          } else _sblocca(btn, '🟢 Attiva', res);
+        }, function() { _sblocca(btn, '🟢 Attiva'); });
+      }
+
+      function approva(riga) {
+        var btn = document.getElementById('btn-'+riga); btn.innerHTML = '⏳'; btn.disabled = true;
+        admin("approvaCertificato", { riga: riga }, function(res){
+          if (res && res.success) document.getElementById('card-'+riga).style.display = 'none'; else _sblocca(btn, '✅ Approva', res);
+        }, function() { _sblocca(btn, '✅ Approva'); });
+      }
+      function risolvi(riga) {
+        var btn = document.getElementById('btn-risolvi-'+riga); btn.innerHTML = '⏳'; btn.disabled = true;
+        admin("risolviAnomalia", { riga: riga }, function(res){
+          if (res && res.success) ricaricaDopoCancellazione(); else _sblocca(btn, 'Ignora', res);
+        }, function() { _sblocca(btn, 'Ignora'); });
+      }
+      // Cancellare una riga fa salire di uno tutte quelle sotto: i numeri di riga delle altre schede
+      // diventano vecchi. Si svuotano subito le liste (niente pulsanti con numeri sbagliati) e si ricarica.
+      function ricaricaDopoCancellazione() {
+        ['container-richieste', 'container-verificare', 'container-scadenza', 'container-cerca', 'container-anomalie'].forEach(function(id) {
+          var el = document.getElementById(id); if (el) el.innerHTML = '';
+        });
+        _certSel = {}; aggiornaCertToolbar();
+        caricaTutto();
+      }
+      function aggiornaDati() {
+        var btn = document.getElementById('btn-refresh');
+        btn.style.transform = 'rotate(360deg)';
+        setTimeout(() => { btn.style.transform = 'rotate(0deg)'; }, 400);
+        // Svuota la cache e ricarica tutto
+        adminCache = { tornei:false, sessioni:false, ordini:false };
+        caricaTutto();
+        if (tabCorrente === 'tornei')   { caricaTorneiAdmin(); adminCache.tornei = true; }
+        if (tabCorrente === 'sessioni') { caricaSessioni(); caricaConfigAllenamenti(); caricaConfigAllenatore(); adminCache.sessioni = true; }
+        if (tabCorrente === 'ordini')   { caricaOrdini(); caricaConfigPrezzi(); adminCache.ordini = true; }
+      }
+      function inviaSollecito(riga) {
+        firsConfirm("Vuoi inviare un promemoria manuale a questo atleta?", function() {
+          var btn = document.getElementById('btn-sollecito-'+riga);
+          var originalText = btn.innerHTML; btn.innerHTML = '⏳ Invio in corso...'; btn.disabled = true;
+          admin("inviaMailManuale", { riga: riga }, function(res) {
+            if(res && res.success) {
+              btn.innerHTML = '✅ Email Inviata!'; btn.style.backgroundColor = '#28a745'; btn.style.borderColor = '#28a745';
+              setTimeout(() => { btn.innerHTML = originalText; btn.disabled = false; btn.style.backgroundColor = '#2c3e50'; btn.style.borderColor = '#ff6600'; }, 3000);
+            } else _sblocca(btn, originalText, res);
+          }, function() { _sblocca(btn, originalText); });
+        });
+      }
+
+      /* ─── TORNEI ─── */
+      // Icone ruolo lato admin. NB: il goalkeeper usa 🗑 (il "canestro" su cui
+      // sta il portiere nel rugby subacqueo), come richiesto.
+      var RUOLO_ICON_ADMIN = { Goalkeeper: '🗑', Defender: '🛡️', Attacker: '⚔️' };
+      var RUOLO_MAX_ADMIN = 4;
+
+      function _escAttr(s) { return String(s).replace(/'/g, "\\'"); }
+      function _fotoPlaceholderAdmin(nome) {
+        var i = nome ? nome.trim().split(' ').map(function(p){return Array.from(p)[0];}).slice(0,2).join('') : '?';
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#1b2f52"/><text x="100" y="118" font-size="74" font-family="Arial" font-weight="bold" fill="#ff6600" text-anchor="middle">' + i.toUpperCase() + '</text></svg>';
+        return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+      }
+      // Chip foto+nome (+calotta) per la lista dei "SI"
+      function _taChip(a, accent) {
+        var foto = (a.foto && a.foto.indexOf('http') === 0) ? a.foto : _fotoPlaceholderAdmin(a.nome);
+        var ph = _fotoPlaceholderAdmin(a.nome);
+        var cal = a.calotta ? `<span class="cal" style="color:${accent}">#${_h(a.calotta)}</span>` : '';
+        return `<span class="ta-chip"><img src="${_h(foto)}" onerror="this.src='${ph}'" style="border:1px solid ${accent}"><span>${_h(a.nome)}</span>${cal}</span>`;
+      }
+      // Mini-chip per Forse / No / Non risposto
+      function _taMini(a) {
+        var foto = (a.foto && a.foto.indexOf('http') === 0) ? a.foto : _fotoPlaceholderAdmin(a.nome);
+        var ph = _fotoPlaceholderAdmin(a.nome);
+        var ico = RUOLO_ICON_ADMIN[String(a.ruolo || '').trim()] || '';
+        return `<span class="ta-mini"><img src="${_h(foto)}" onerror="this.src='${ph}'"><span>${ico ? ico + ' ' : ''}${_h(a.nome)}</span></span>`;
+      }
+
+      function buildTorneoAdminCard(t, idx) {
+        var date = (t.dataInizio === t.dataFine) ? t.dataInizio : t.dataInizio + ' – ' + t.dataFine;
+        var luogo = t.luogo ? ' · 📍 ' + _h(t.luogo) : '';
+        var nomeEsc = _h(String(t.nome).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+        var siList = t.siList || [], forse = t.forse || [], no = t.no || [], nonRisp = t.nonRisposto || [];
+
+        // Blocco "SI" raggruppato per ruolo (con conteggio X/4)
+        function rigaRuolo(ruolo, accent) {
+          var filtrati = siList.filter(function(a){ return String(a.ruolo||'').trim().toLowerCase() === ruolo.toLowerCase(); });
+          var cnt = filtrati.length, pieno = cnt >= RUOLO_MAX_ADMIN;
+          var people = filtrati.length
+            ? filtrati.map(function(a){ return _taChip(a, accent); }).join('')
+            : '<span class="ta-empty-mini">—</span>';
+          return `<div class="ta-ruolo-row"><div class="ta-ruolo-key"><div class="ta-ruolo-ico">${RUOLO_ICON_ADMIN[ruolo]}</div><div class="ta-ruolo-cnt" style="color:${pieno ? '#f87171' : accent}">${cnt}/${RUOLO_MAX_ADMIN}</div></div><div class="ta-ruolo-people">${people}</div></div>`;
+        }
+        var siBox = `<div class="ta-si-box"><div class="ta-si-title">✅ Partecipano (${siList.length})</div>`
+          + rigaRuolo('Goalkeeper', '#fbbf24')
+          + rigaRuolo('Defender', '#60a5fa')
+          + rigaRuolo('Attacker', '#f87171')
+          + `</div>`;
+
+        // Forse / No
+        var secHtml = '';
+        if (forse.length || no.length) {
+          secHtml = '<div class="ta-sec">';
+          if (forse.length) secHtml += `<div class="ta-sec-col"><div class="ta-sec-hd forse">🤔 Forse <span class="cnt">${forse.length}</span></div><div class="ta-sec-people">${forse.map(_taMini).join('')}</div></div>`;
+          if (no.length)    secHtml += `<div class="ta-sec-col"><div class="ta-sec-hd no">❌ Non partecipano <span class="cnt">${no.length}</span></div><div class="ta-sec-people">${no.map(_taMini).join('')}</div></div>`;
+          secHtml += '</div>';
+        }
+
+        // Non hanno risposto (a comparsa)
+        var nrHtml = '';
+        if (nonRisp.length) {
+          nrHtml = `<button class="ta-nr-toggle" id="nr-tg-${idx}" onclick="toggleNonRisposto(${idx})">`
+            + `<span>⏳ Non hanno ancora risposto (${nonRisp.length})</span><span class="arrow">▾</span></button>`
+            + `<div class="ta-nr-body" id="nr-bd-${idx}"><div class="ta-nr-people">${nonRisp.map(_taMini).join('')}</div></div>`;
+        } else {
+          nrHtml = `<div style="margin-top:10px;font-size:11px;color:var(--success);text-align:center;">✅ Tutti gli atleti attivi hanno risposto</div>`;
+        }
+
+        return `<div class="torneo-admin-card"><h3>${_h(t.nome)}</h3>`
+          + `<div class="torneo-admin-meta">📅 ${date}${luogo}<br>🤿 ${t.iscritti} confermati</div>`
+          + siBox
+          + secHtml
+          + nrHtml
+          + `<button class="btn-full" id="btn-sollecita-${idx}" style="margin:10px 0 6px;" onclick="sollecitaTorneoUI('${nomeEsc}', ${idx})">✉️ Sollecita risposte</button>`
+          + `<button class="btn-danger-full" onclick="eliminaTorneoUI('${nomeEsc}')">🗑 Elimina Torneo</button>`
+          + `<p id="sollecita-status-${idx}" style="font-size:12px;text-align:center;margin-top:8px;display:none;font-weight:bold;"></p>`
+          + `</div>`;
+      }
+
+      function toggleNonRisposto(idx) {
+        var tg = document.getElementById('nr-tg-' + idx);
+        var bd = document.getElementById('nr-bd-' + idx);
+        if (!tg || !bd) return;
+        var open = bd.classList.toggle('open');
+        tg.classList.toggle('open', open);
+      }
+
+      function caricaTorneiAdmin() {
+        admin("getTorneiAdmin", {}, function(res) {
+          var c = document.getElementById('container-tornei'); c.innerHTML = '';
+          if (!res.success || !res.tornei || res.tornei.length === 0) { document.getElementById('empty-tornei').style.display = 'block'; return; }
+          document.getElementById('empty-tornei').style.display = 'none';
+          var html = '';
+          res.tornei.forEach(function(t, idx) { html += buildTorneoAdminCard(t, idx); });
+          c.innerHTML = html;
+        });
+      }
+
+      // Sollecito mirato per un singolo torneo: scrive agli atleti attivi che
+      // non hanno ancora risposto SOLO a questo torneo.
+      function sollecitaTorneoUI(nomeTorneo, idx) {
+        firsConfirm("Inviare un sollecito agli atleti attivi che <b>non hanno ancora risposto</b> al torneo <b>" + _h(nomeTorneo) + "</b>?", function() {
+          var btn = document.getElementById('btn-sollecita-' + idx);
+          var s = document.getElementById('sollecita-status-' + idx);
+          if (s) s.style.display = 'block';
+          if (!btn || btn.disabled) return;
+          btn.disabled = true; btn.innerText = '⏳ Invio in corso...';
+          if (s) { s.style.color = 'var(--text-secondary)'; s.innerText = 'Invio in corso...'; }
+          admin("inviaPromemoriaTorneoSingolo", { nomeTorneo: nomeTorneo },
+            function(res) {
+              btn.disabled = false; btn.innerText = '✉️ Sollecita risposte';
+              if (!s) return;
+              if (res && res.success) {
+                s.style.color = 'var(--success)';
+                s.innerText = '✅ ' + (res.messaggio || (res.inviate + ' solleciti inviati.'));
+              } else {
+                s.style.color = 'var(--danger)';
+                s.innerText = '❌ ' + ((res && res.error) || 'Errore sconosciuto.');
+              }
+            },
+            function(err) {
+              btn.disabled = false; btn.innerText = '✉️ Sollecita risposte';
+              if (s) { s.style.color = 'var(--danger)'; s.innerText = '❌ Errore di connessione. Riprova.'; }
+            }
+          );
+        });
+      }
+      var timerCreaTorneo = null;
+      function _resetBtnCreaTorneo() {
+        var btn = document.getElementById('btn-crea-torneo');
+        if (btn) { btn.disabled = false; btn.innerText = 'Crea Torneo'; }
+        if (timerCreaTorneo) { clearTimeout(timerCreaTorneo); timerCreaTorneo = null; }
+      }
+      function creaTorneoUI() {
+        var nome = document.getElementById('t-nome').value.trim();
+        var inizio = document.getElementById('t-inizio').value;
+        var fine = document.getElementById('t-fine').value;
+        var luogo = document.getElementById('t-luogo').value.trim();
+        var s = document.getElementById('t-status');
+        var btn = document.getElementById('btn-crea-torneo');
+        s.style.display = 'block';
+        if (!nome || !inizio) { s.style.color = 'var(--danger)'; s.innerText = 'Nome e data inizio obbligatori.'; return; }
+        if (!fine) fine = inizio;
+        // 🛡️ Evita doppi click: se è già in corso, esci
+        if (btn.disabled) return;
+        btn.disabled = true; btn.innerText = '⏳ Creazione...';
+        s.style.color = 'var(--text-secondary)'; s.innerText = 'Creazione in corso...';
+
+        // 🛟 Auto-sblocco di sicurezza: se dopo 30s non torna nulla, riabilita il bottone
+        if (timerCreaTorneo) clearTimeout(timerCreaTorneo);
+        timerCreaTorneo = setTimeout(function() {
+          _resetBtnCreaTorneo();
+          s.style.color = 'var(--danger)';
+          s.innerText = '⚠️ Nessuna risposta dal server. Controlla nella lista se il torneo è stato creato prima di riprovare.';
+        }, 30000);
+
+        admin("creaTorneo", { nome: nome, dataInizio: inizio, dataFine: fine, luogo: luogo },
+          function(res) {
+            _resetBtnCreaTorneo();
+            if (res && res.success) {
+              s.style.color = 'var(--success)'; s.innerText = '✅ Torneo creato!';
+              document.getElementById('t-nome').value = ''; document.getElementById('t-inizio').value = '';
+              document.getElementById('t-fine').value = ''; document.getElementById('t-luogo').value = '';
+              caricaTorneiAdmin();
+            } else {
+              s.style.color = 'var(--danger)'; s.innerText = '❌ ' + ((res && res.error) || 'Errore sconosciuto.');
+            }
+          },
+          function(err) {
+            // 🚑 Scatta in caso di timeout/errore di rete: il bottone non resta più incantato
+            _resetBtnCreaTorneo();
+            s.style.color = 'var(--danger)';
+            s.innerText = '❌ Errore di connessione. Controlla nella lista se il torneo è stato creato prima di riprovare.';
+          }
+        );
+      }
+      function eliminaTorneoUI(nome) {
+        firsConfirm("Eliminare il torneo <b>" + _h(nome) + "</b>?<br><br><span style='font-size:12px;color:#8892b0;'>Verranno cancellate anche tutte le iscrizioni.</span>", function() {
+          admin("eliminaTorneo", { nomeTorneo: nome }, function(res) {
+            if (res.success) caricaTorneiAdmin(); else alert('Errore: ' + res.error);
+          });
+        });
+      }
+
+      /* ─── SESSIONI ─── */
+      // Ordine di visualizzazione (Lun→Dom). k = valore di getDay() (0=Dom ... 6=Sab)
+      var GIORNI_ORDINE = [
+        { k: 1, nome: "Lunedì" },
+        { k: 2, nome: "Martedì" },
+        { k: 3, nome: "Mercoledì" },
+        { k: 4, nome: "Giovedì" },
+        { k: 5, nome: "Venerdì" },
+        { k: 6, nome: "Sabato" },
+        { k: 0, nome: "Domenica" }
+      ];
+
+      function caricaConfigAllenamenti() {
+        admin("getConfigAllenamenti", {}, function(res) {
+          var cont = document.getElementById('config-giorni');
+          if (!res || !res.success) { cont.innerHTML = '<p style="text-align:center;color:var(--danger);font-size:12px;">Errore nel caricamento.</p>'; return; }
+          var g = res.giorni || {};
+          var html = '';
+          GIORNI_ORDINE.forEach(function(gi) {
+            var c = g[String(gi.k)] || { attivo:false, inizio:'', fine:'' };
+            var checked = c.attivo ? 'checked' : '';
+            var dis = c.attivo ? '' : 'disabled';
+            var op = c.attivo ? '1' : '0.4';
+            html += '<div class="giorno-row" id="row-g-'+gi.k+'" style="opacity:'+op+';">' +
+                      '<label class="giorno-toggle">' +
+                        '<input type="checkbox" id="g-'+gi.k+'-attivo" '+checked+' onchange="toggleGiorno('+gi.k+')">' +
+                        '<span>'+gi.nome+'</span>' +
+                      '</label>' +
+                      '<div class="giorno-orari">' +
+                        '<input type="time" id="g-'+gi.k+'-i" value="'+(c.inizio||'')+'" '+dis+'>' +
+                        '<span style="color:var(--text-secondary);font-size:13px;">→</span>' +
+                        '<input type="time" id="g-'+gi.k+'-f" value="'+(c.fine||'')+'" '+dis+'>' +
+                      '</div>' +
+                    '</div>';
+          });
+          cont.innerHTML = html;
+        });
+      }
+
+      /* ─── ALLENATORE ─── */
+      function caricaConfigAllenatore() {
+        admin("getConfigAllenatore", {}, function(res) {
+          var cont = document.getElementById('config-allenatore');
+          if (!res || !res.success) { cont.innerHTML = '<p style="text-align:center;color:var(--danger);font-size:12px;">Errore nel caricamento.</p>'; return; }
+          var atleti = res.atleti || [];
+          var opz = '<option value="">— Nessuno —</option>';
+          atleti.forEach(function(a) {
+            var sel = (a.email === res.email) ? 'selected' : '';
+            opz += '<option value="'+_h(a.email)+'" '+sel+'>'+_h(a.nome)+'</option>';
+          });
+          var ruoloOpz = ['', 'Goalkeeper', 'Defender', 'Attacker'].map(function(r) {
+            var label = r === '' ? '— Nessuno —' : (r === 'Goalkeeper' ? '🗑 Goalkeeper' : (r === 'Defender' ? '🛡️ Defender' : '⚔️ Attacker'));
+            return '<option value="'+r+'" '+(r===(res.ruolo||'')?'selected':'')+'>'+label+'</option>';
+          }).join('');
+          var html = '<div class="form-field"><label>Atleta allenatore</label>' +
+                       '<select class="form-input" id="all-email">'+opz+'</select></div>' +
+                     '<div class="form-field"><label>Colore squadra</label>' +
+                       '<select class="form-input" id="all-colore">' +
+                         '<option value="Bianco" '+(res.colore==='Bianco'?'selected':'')+'>⚪ Bianco</option>' +
+                         '<option value="Blu" '+(res.colore==='Blu'?'selected':'')+'>🔵 Blu</option>' +
+                       '</select></div>' +
+                     '<div class="form-field"><label>Ruolo <span style="font-weight:400;opacity:.7;">(lo stesso del suo profilo: può cambiarlo anche lui)</span></label>' +
+                       '<select class="form-input" id="all-ruolo">'+ruoloOpz+'</select></div>';
+          cont.innerHTML = html;
+        });
+      }
+
+      function salvaAllenatoreUI() {
+        var s = document.getElementById('all-cfg-status');
+        var btn = document.getElementById('btn-salva-allenatore');
+        s.style.display = 'block';
+        if (btn.disabled) return;
+        var email  = document.getElementById('all-email').value;
+        var colore = document.getElementById('all-colore').value;
+        var ruolo  = document.getElementById('all-ruolo').value;
+        btn.disabled = true; btn.innerText = '⏳...';
+        admin("salvaConfigAllenatore", { email: email, colore: colore, ruolo: ruolo },
+          function(res) {
+            btn.disabled = false; btn.innerText = '💾 Salva Allenatore';
+            if (res && res.success) { s.style.color = 'var(--success)'; s.innerText = '✅ Salvato!'; }
+            else { s.style.color = 'var(--danger)'; s.innerText = '❌ ' + ((res && res.error) || 'Errore.'); }
+          },
+          function(err) {
+            btn.disabled = false; btn.innerText = '💾 Salva Allenatore';
+            s.style.color = 'var(--danger)'; s.innerText = '❌ Errore di connessione.';
+          }
+        );
+      }
+
+      /* ─── PREZZI E CONTRIBUTO ─── */
+      var ARTICOLI_PREZZI = ['Costume', 'Maglietta', 'Slip', 'Calotta', 'CalottaImbottita', 'Felpa', 'Pantaloni'];
+      var ETICHETTE_PREZZI = { Calotta: 'Calotta normale', CalottaImbottita: 'Calotta imbottita' };
+
+      function caricaConfigPrezzi() {
+        admin("getConfigPrezzi", {}, function(res) {
+          var cont = document.getElementById('config-prezzi');
+          if (!res || !res.success) { cont.innerHTML = '<p style="text-align:center;color:var(--danger);font-size:12px;">Errore nel caricamento.</p>'; return; }
+          var prezzi = res.prezzi || {};
+          var contrib = res.contributo || {};
+          var html = '<div class="dv-sep" style="margin:0 0 8px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-secondary);">Prezzo per capo (€)</div>';
+          ARTICOLI_PREZZI.forEach(function(art) {
+            html += '<div class="form-field" style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">' +
+                      '<label style="flex:1;margin:0;">' + (ETICHETTE_PREZZI[art] || art) + (art==='Calotta' ? ' <small style="opacity:.7;">(a colore)</small>' : art==='CalottaImbottita' ? ' <small style="opacity:.7;">(a colore: 22,50 = coppia 45)</small>' : '') + '</label>' +
+                      '<input type="number" min="0" step="0.5" class="form-input" id="pz-' + art + '" value="' + (prezzi[art] != null ? prezzi[art] : 0) + '" style="width:90px;margin:0;">' +
+                    '</div>';
+          });
+          html += '<div class="dv-sep" style="margin:14px 0 8px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-secondary);">Contributo società</div>' +
+                  '<div class="form-field"><label>Percentuale (%)</label><input type="number" min="0" max="100" class="form-input" id="pz-percentuale" value="' + (contrib.percentuale != null ? contrib.percentuale : 0) + '"></div>' +
+                  '<div class="form-field"><label>Tetto massimo a persona (€)</label><input type="number" min="0" step="1" class="form-input" id="pz-tetto" value="' + (contrib.tetto != null ? contrib.tetto : 0) + '"></div>' +
+                  '<div class="form-field"><label>Valido dal <small style="opacity:.7;font-weight:400;">(vuoto = da sempre; cambialo a inizio stagione per azzerare il conteggio)</small></label><input type="date" class="form-input" id="pz-dataInizio" value="' + (contrib.dataInizio || '') + '"></div>';
+          cont.innerHTML = html;
+        });
+      }
+
+      function salvaPrezziUI() {
+        var s = document.getElementById('prezzi-status');
+        var btn = document.getElementById('btn-salva-prezzi');
+        s.style.display = 'block';
+        if (btn.disabled) return;
+        var prezzi = {};
+        ARTICOLI_PREZZI.forEach(function(art) { prezzi[art] = parseFloat(document.getElementById('pz-' + art).value) || 0; });
+        var contributo = {
+          percentuale: parseFloat(document.getElementById('pz-percentuale').value) || 0,
+          tetto: parseFloat(document.getElementById('pz-tetto').value) || 0,
+          dataInizio: document.getElementById('pz-dataInizio').value || ''
+        };
+        btn.disabled = true; btn.innerText = '⏳...';
+        admin("salvaConfigPrezzi", { prezzi: prezzi, contributo: contributo },
+          function(res) {
+            btn.disabled = false; btn.innerText = '💾 Salva Prezzi e Contributo';
+            if (res && res.success) { s.style.color = 'var(--success)'; s.innerText = '✅ Salvato!'; }
+            else { s.style.color = 'var(--danger)'; s.innerText = '❌ ' + ((res && res.error) || 'Errore.'); }
+          },
+          function(err) {
+            btn.disabled = false; btn.innerText = '💾 Salva Prezzi e Contributo';
+            s.style.color = 'var(--danger)'; s.innerText = '❌ Errore di connessione.';
+          }
+        );
+      }
+
+      function toggleGiorno(k) {
+        var attivo = document.getElementById('g-'+k+'-attivo').checked;
+        document.getElementById('g-'+k+'-i').disabled = !attivo;
+        document.getElementById('g-'+k+'-f').disabled = !attivo;
+        document.getElementById('row-g-'+k).style.opacity = attivo ? '1' : '0.4';
+      }
+
+      function salvaConfigUI() {
+        var s = document.getElementById('cfg-status');
+        var btn = document.getElementById('btn-salva-config');
+        s.style.display = 'block';
+        if (btn.disabled) return;
+        var config = {};
+        var errore = '';
+        GIORNI_ORDINE.forEach(function(gi) {
+          var attivo = document.getElementById('g-'+gi.k+'-attivo').checked;
+          var inizio = document.getElementById('g-'+gi.k+'-i').value;
+          var fine   = document.getElementById('g-'+gi.k+'-f').value;
+          config[String(gi.k)] = { attivo: attivo, inizio: inizio, fine: fine };
+          if (attivo && (!inizio || !fine)) errore = 'Imposta orario inizio e fine per: ' + gi.nome;
+        });
+        if (errore) { s.style.color = 'var(--danger)'; s.innerText = '⚠️ ' + errore; return; }
+        btn.disabled = true; btn.innerText = '⏳...';
+        admin("salvaConfigAllenamenti", { config: config },
+          function(res) {
+            btn.disabled = false; btn.innerText = '💾 Salva Giorni e Orari';
+            if (res && res.success) { s.style.color = 'var(--success)'; s.innerText = '✅ Salvato!'; }
+            else { s.style.color = 'var(--danger)'; s.innerText = '❌ ' + ((res && res.error) || 'Errore.'); }
+          },
+          function(err) {
+            btn.disabled = false; btn.innerText = '💾 Salva Giorni e Orari';
+            s.style.color = 'var(--danger)'; s.innerText = '❌ Errore di connessione.';
+          }
+        );
+      }
+      // ── Notifica scritta a mano ──
+      var _idNotifica = null; // uno per messaggio: se si riprova dopo un errore di rete non arriva due volte
+      function contaNotificaUI() {
+        document.getElementById('nf-conta').innerText = document.getElementById('nf-testo').value.length + '/180';
+      }
+      function caricaInfoNotifiche() {
+        var chi = document.getElementById('nf-chi');
+        admin("getInfoNotifiche", {}, function(res) {
+          if (!res.success) { chi.innerText = ''; return; }
+          document.getElementById('nf-admin').innerText = 'Avvisi per te (certificati, registrazioni, anomalie): ' + (res.admin
+            ? 'attivi per ' + res.admin + ' admin.'
+            : 'nessun admin li riceve. Entra nel portale dal telefono con la tua email da admin e attiva le notifiche.');
+          chi.innerText = !res.atleti ? 'Nessuno ha ancora attivato le notifiche'
+            : 'Arriva a ' + res.atleti + (res.atleti === 1 ? ' atleta' : ' atleti') + (res.telefoni > res.atleti ? ' (' + res.telefoni + ' telefoni)' : '');
+        }, function() { chi.innerText = 'Numero di telefoni non disponibile'; });
+      }
+      function inviaNotificaUI() {
+        var titolo = document.getElementById('nf-titolo').value.trim(), testo = document.getElementById('nf-testo').value.trim();
+        var s = document.getElementById('nf-status'), btn = document.getElementById('btn-notifica');
+        function esito(ok, t) { btn.disabled = false; btn.innerText = '🔔 Invia notifica'; s.style.display = 'block'; s.style.color = ok ? 'var(--success)' : 'var(--danger)'; s.innerText = (ok ? '✅ ' : '❌ ') + t; }
+        if (!testo) { esito(false, 'Scrivi il messaggio.'); return; }
+        firsConfirm('Invio a tutti questa notifica?<br><br><b>' + _h(titolo || 'FIRS UWR') + '</b><br>' + _h(testo), function() {
+          var chiave = titolo + '|' + testo;
+          if (!_idNotifica || _idNotifica.chiave !== chiave) _idNotifica = { chiave: chiave, id: 'n' + Date.now() + '-' + Math.random().toString(36).slice(2, 10) };
+          btn.disabled = true; btn.innerText = '⏳ Invio...'; s.style.display = 'none';
+          admin("inviaNotificaAdmin", { titolo: titolo, testo: testo, id: _idNotifica.id }, function(res) {
+            if (!res.success) { esito(false, res.error); return; }
+            _idNotifica = null;
+            if (!res.inviate) { esito(false, 'Non inviata: nessun telefono l\'ha accettata.'); return; }
+            esito(true, 'Inviata a ' + res.inviate + (res.inviate === 1 ? ' telefono' : ' telefoni') + (res.fallite ? ', ' + res.fallite + ' non raggiunti' : '') + '.');
+            document.getElementById('nf-testo').value = ''; document.getElementById('nf-titolo').value = ''; contaNotificaUI();
+            caricaInfoNotifiche();
+          }, function() { esito(false, 'Connessione caduta: forse è partita lo stesso. Puoi riprovare, non arriverà due volte.'); });
+        });
+      }
+      function annullaAllUI() {
+        var data = document.getElementById('an-data').value;
+        var motivo = document.getElementById('an-motivo').value.trim();
+        var s = document.getElementById('an-status');
+        var btn = document.getElementById('btn-annulla-all');
+        s.style.display = 'block';
+        if (!data) { s.style.color = 'var(--danger)'; s.innerText = 'Seleziona la data.'; return; }
+        btn.disabled = true; btn.innerText = '⏳...';
+        admin("annullaAllenamento", { dataInput: data, motivo: motivo }, function(res) {
+          btn.disabled = false; btn.innerText = '🚫 Annulla Allenamento';
+          if (res.success) {
+            s.style.color = 'var(--success)'; s.innerText = '✅ Allenamento annullato!';
+            document.getElementById('an-data').value = ''; document.getElementById('an-motivo').value = '';
+            caricaSessioni();
+          } else { s.style.color = 'var(--danger)'; s.innerText = '❌ ' + res.error; }
+        }, function() { btn.disabled = false; btn.innerText = '🚫 Annulla Allenamento'; s.style.color = 'var(--danger)'; s.innerText = '❌ ' + ERR_RETE; });
+      }
+      function aggiungiExtraUI() {
+        var data = document.getElementById('ex-data').value;
+        var oraI = document.getElementById('ex-ora-i').value;
+        var oraF = document.getElementById('ex-ora-f').value;
+        var luogo = document.getElementById('ex-luogo').value.trim();
+        var note = document.getElementById('ex-note').value.trim();
+        var s = document.getElementById('ex-status');
+        var btn = document.getElementById('btn-extra-all');
+        s.style.display = 'block';
+        if (!data) { s.style.color = 'var(--danger)'; s.innerText = 'Seleziona la data.'; return; }
+        if (btn.disabled) return;
+        btn.disabled = true; btn.innerText = '⏳...';
+        admin("aggiungiAllenamentoExtra", { dataInput: data, luogo: luogo, note: note, oraInizio: oraI, oraFine: oraF },
+          function(res) {
+            btn.disabled = false; btn.innerText = '➕ Aggiungi Allenamento';
+            if (res && res.success) {
+              s.style.color = 'var(--success)'; s.innerText = '✅ Allenamento extra aggiunto!';
+              document.getElementById('ex-data').value = '';
+              document.getElementById('ex-ora-i').value = ''; document.getElementById('ex-ora-f').value = '';
+              document.getElementById('ex-luogo').value = ''; document.getElementById('ex-note').value = '';
+              caricaSessioni();
+            } else { s.style.color = 'var(--danger)'; s.innerText = '❌ ' + ((res && res.error) || 'Errore.'); }
+          },
+          function(err) {
+            btn.disabled = false; btn.innerText = '➕ Aggiungi Allenamento';
+            s.style.color = 'var(--danger)'; s.innerText = '❌ Errore di connessione.';
+          }
+        );
+      }
+      function caricaSessioni() {
+        admin("getSessioniSpeciali", {}, function(res) {
+          var c = document.getElementById('container-sessioni'); c.innerHTML = '';
+          if (!res.success || !res.sessioni || res.sessioni.length === 0) { document.getElementById('empty-sessioni').style.display = 'block'; return; }
+          document.getElementById('empty-sessioni').style.display = 'none';
+          res.sessioni.forEach(function(s) {
+            var isAnn = s.tipo === 'ANNULLATO';
+            var bordo = isAnn ? 'var(--danger)' : 'var(--success)';
+            var badge = isAnn ? '<span class="badge badge-red">🚫 ANNULLATO</span>' : '<span class="badge" style="background:rgba(40,167,69,0.2);color:var(--success);border:1px solid var(--success);">➕ EXTRA</span>';
+            var orarioStr = (!isAnn && s.orario && s.orario.inizio) ? '🕐 ' + s.orario.inizio + (s.orario.fine ? ' - ' + s.orario.fine : '') + '<br>' : '';
+            var motivo = _h(s.motivo);
+            var dettaglio = isAnn ? (motivo ? '📝 ' + motivo : '') : (orarioStr + '📍 ' + _h(s.luogo || 'Luogo non indicato') + (motivo ? '<br>📝 ' + motivo : ''));
+            c.innerHTML += '<div class="card" style="border-left:4px solid '+bordo+';"><h3 style="display:flex;justify-content:space-between;align-items:center;"><span>📅 '+s.data+'</span>'+badge+'</h3><p>'+dettaglio+'</p><button class="btn-danger-full" style="margin-top:8px;" onclick="eliminaSessioneUI(\''+s.data+'\',\''+s.tipo+'\')">🗑 Rimuovi</button></div>';
+          });
+        });
+      }
+      function eliminaSessioneUI(data, tipo) {
+        firsConfirm("Rimuovere questa sessione del <b>" + data + "</b>?", function() {
+          admin("eliminaSessioneSpeciale", { dataStr: data, tipo: tipo }, function(res) {
+            if (res.success) caricaSessioni(); else alert('Errore: ' + res.error);
+          });
+        });
+      }
+
+      /* ─── ORDINI DIVISA ─── */
+      // Colore in italiano per la dashboard (più leggibile). L'Excel resta in inglese.
+      function _colIta(c){ return c === 'White' ? 'Bianco' : c === 'Blue' ? 'Blu' : c === 'White and Blue' ? 'Bianco e Blu' : ''; }
+
+      // Apre/chiude l'elenco capi di una persona
+      function _togglePersona(tipo, idx){
+        var b = document.getElementById('pers-bd-'+tipo+'-'+idx);
+        var a = document.getElementById('pers-ar-'+tipo+'-'+idx);
+        if (!b) return;
+        var open = b.style.display === 'none';
+        b.style.display = open ? 'block' : 'none';
+        if (a) a.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+
+      // Costruisce UNA sezione (bbosi o vestiario). conColore=false per il vestiario.
+      function _sezioneOrdini(tipo, titolo, sottotitolo, dati, conColore) {
+        var da = (dati && dati.daOrdinare) || [], fatti = (dati && dati.ordinati) || [];
+        var html = '<div class="card" style="border-top:3px solid var(--primary);">'
+          + '<h3 style="margin-bottom:2px;">'+titolo+'</h3>'
+          + '<p style="font-size:11px;color:var(--text-secondary);margin-bottom:12px;">'+sottotitolo+'</p>';
+
+        if (!da.length) {
+          html += '<p style="font-size:12px;color:var(--text-secondary);text-align:center;padding:4px 0;">Nessuna richiesta in attesa.</p>';
+        } else {
+          // ── Conteggio da ordinare: una riga per capo, quantità in evidenza a destra ──
+          var conta = {};
+          da.forEach(function(o){
+            var etich = o.articolo + (o.taglia && o.taglia !== 'Unica' ? ' · ' + o.taglia : '');
+            if (conColore) {
+              var col = o.colore || 'White and Blue';
+              (col === 'White and Blue' ? ['White','Blue'] : [col]).forEach(function(cc){
+                var k = etich + ' · ' + _colIta(cc); conta[k] = (conta[k]||0)+1;
+              });
+            } else {
+              conta[etich] = (conta[etich]||0) + (o.quantita||1);
+            }
+          });
+          var totPezzi = Object.keys(conta).reduce(function(s,k){ return s+conta[k]; },0);
+          var elenco = Object.keys(conta).sort().map(function(k){
+            return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,255,255,0.04);border-radius:8px;margin-bottom:5px;">'
+              + '<span style="font-size:13.5px;color:#fff;">'+k+'</span>'
+              + '<span style="min-width:26px;text-align:center;background:var(--primary);color:#fff;font-weight:bold;font-size:13px;border-radius:12px;padding:2px 10px;">'+conta[k]+'</span>'
+              + '</div>';
+          }).join('');
+          html += '<div style="font-size:11px;font-weight:bold;color:var(--primary);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Da ordinare — '+totPezzi+' pezzi</div>'
+            + elenco;
+
+          // ── Per persona: riga cliccabile che apre l'elenco dei suoi capi ──
+          var persone = {};
+          da.forEach(function(o){
+            if (!persone[o.nome]) persone[o.nome] = [];
+            persone[o.nome].push(o);
+          });
+          var nomi = Object.keys(persone).sort();
+          var perHtml = nomi.map(function(nm, i){
+            var capi = persone[nm].map(function(o){
+              var det = o.articolo + (o.taglia && o.taglia !== 'Unica' ? ' · ' + o.taglia : '');
+              if (conColore && o.colore) det += ' · ' + _colIta(o.colore);
+              if (!conColore && o.quantita > 1) det += ' · x' + o.quantita;
+              var extra = [];
+              if (CON_NUMERO.indexOf(o.articolo) !== -1 && o.numero) extra.push('#'+_h(o.numero));
+              var nk = (CON_NOME.indexOf(o.articolo) !== -1) ? (o.nick||'') : '';
+              if (nk) extra.push(_h(nk));
+              var manca = [];
+              if (CON_NUMERO.indexOf(o.articolo) !== -1 && !o.numero) manca.push('numero');
+              if (CON_NOME.indexOf(o.articolo) !== -1 && !nk) manca.push('nome');
+              var tail = extra.length ? ' <span style="color:var(--warning);">'+extra.join(' · ')+'</span>' : '';
+              if (manca.length) tail += ' <span style="color:var(--danger);font-size:11px;">⚠️ manca '+manca.join(' e ')+'</span>';
+              return '<div style="font-size:12px;color:var(--text-secondary);padding:4px 0;">'+det+tail+'</div>';
+            }).join('');
+            return '<div style="margin-bottom:5px;">'
+              + '<button onclick="_togglePersona(\''+tipo+'\','+i+')" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;cursor:pointer;font-family:inherit;">'
+                + '<span style="font-weight:bold;font-size:13px;">'+_h(nm)+'</span>'
+                + '<span style="font-size:11px;color:var(--text-secondary);">'+persone[nm].length+' capi <span id="pers-ar-'+tipo+'-'+i+'" style="display:inline-block;transition:transform .2s;">▾</span></span>'
+              + '</button>'
+              + '<div id="pers-bd-'+tipo+'-'+i+'" style="display:none;padding:4px 14px 8px;">'+capi+'</div>'
+              + '</div>';
+          }).join('');
+          html += '<div style="font-size:11px;font-weight:bold;color:var(--text-secondary);text-transform:uppercase;letter-spacing:1px;margin:16px 0 8px;border-top:1px dashed rgba(255,255,255,0.1);padding-top:12px;">Per persona</div>'
+            + perHtml;
+
+          // ── Azioni: esporta Excel + segna tutto ordinato ──
+          html += '<button class="btn-full" style="margin-top:14px;background:#2c3e50;" onclick="apriExportModal(\''+tipo+'\')">📤 Esporta ordine in Excel</button>'
+            + '<button class="btn-full" id="btn-tutti-'+tipo+'" style="margin-top:8px;" onclick="segnaTuttiOrdinatiUI(\''+tipo+'\')">✅ Segna tutto come ORDINATO</button>';
+        }
+
+        if (fatti.length) {
+          var righeS = fatti.slice().reverse().map(function(o){
+            var taglia = (o.taglia && o.taglia !== 'Unica') ? ' ' + o.taglia : '';
+            var colS = (conColore && o.colore) ? ' · ' + _colIta(o.colore) : '';
+            var qtaS = (!conColore && o.quantita > 1) ? ' · x' + o.quantita : '';
+            var nkS = (CON_NOME.indexOf(o.articolo) !== -1) ? (o.nick || '') : '';
+            var stampaS = (o.numero || nkS) ? ' <span style="color:var(--warning);">'+(o.numero?'#'+_h(o.numero):'')+(o.numero&&nkS?' ':'')+_h(nkS)+'</span>' : '';
+            return '<div class="ord-riga" style="font-size:12px;"><span class="on" style="font-weight:normal;color:var(--text-secondary);">'+_h(o.nome)+'</span><span class="oa">'+o.articolo+taglia+colS+qtaS+stampaS+'</span><span class="od" style="color:var(--success);">✅ '+(o.dataOrdine||'')+'</span></div>';
+          }).join('');
+          html += '<div style="margin-top:14px;border-top:1px dashed rgba(255,255,255,0.1);padding-top:8px;"><div style="font-size:11px;color:var(--text-secondary);margin-bottom:6px;">📦 Già ordinati (storico recente)</div>'+righeS+'</div>';
+        }
+
+        html += '</div>';
+        return html;
+      }
+
+      function caricaOrdini() {
+        var c = document.getElementById('container-ordini');
+        var cs = document.getElementById('container-ordini-storico');
+        c.innerHTML = '<div class="loader"></div>'; if (cs) cs.innerHTML = '';
+        admin("getOrdiniAdmin", {}, function(res) {
+          c.innerHTML = '';
+          if (!res || !res.success) { c.innerHTML = '<p style="text-align:center;color:var(--danger);font-size:12px;">Errore nel caricamento.</p>'; return; }
+          var bbosi = res.bbosi || { daOrdinare:[], ordinati:[] };
+          var vest  = res.vestiario || { daOrdinare:[], ordinati:[] };
+          document.getElementById('empty-ordini').style.display = 'none'; // ogni sezione mostra il proprio stato
+          c.innerHTML =
+            '<div id="sez-bbosi">'     + _sezioneOrdini('bbosi', '🛒 Ordini BBosi', 'divisa di gara · ordine al fornitore estero', bbosi, true) + '</div>' +
+            '<div id="sez-vestiario">' + _sezioneOrdini('vestiario', '👕 Vestiario', 'felpa e pantaloni · gestione interna', vest, false) + '</div>';
+          _applicaSezioneOrdini();   // mostra solo la sezione attualmente scelta
+        });
+      }
+
+      function segnaTuttiOrdinatiUI(tipo) {
+        var nome = (tipo === 'vestiario') ? 'del vestiario (felpa e pantaloni)' : 'della divisa di gara (BBosi)';
+        firsConfirm("Segnare come ORDINATE <b>tutte le richieste in attesa " + nome + "</b>?<br><br><span style='font-size:12px;color:#8892b0;'>Ogni atleta riceverà una <b>email di conferma</b> e vedrà \"Ordinato\" nel portale. Le righe restano nel foglio come storico.</span>", function() {
+          var btn = document.getElementById('btn-tutti-' + tipo);
+          if (btn) { btn.disabled = true; btn.innerText = '⏳...'; }
+          admin("segnaTuttiOrdinati", { tipo: tipo },
+            function(res) {
+              var es = document.getElementById('ordini-esito');
+              if (res && res.success) {
+                if (es) {
+                  es.style.color = 'var(--success)';
+                  es.innerText = '✅ ' + (res.aggiornati || 0) + ' richieste segnate come ORDINATE · ' + (res.emailInviate || 0) + ' email di conferma inviate';
+                  es.style.display = 'block';
+                  setTimeout(function(){ es.style.display = 'none'; }, 9000);
+                }
+                caricaOrdini();
+              } else {
+                if (btn) { btn.disabled = false; btn.innerText = '✅ Segna tutto come ORDINATO'; }
+                if (es) { es.style.display = 'block'; es.style.color = 'var(--danger)'; es.innerText = '❌ ' + ((res && res.error) || 'Errore.'); }
+              }
+            },
+            function(err) {
+              if (btn) { btn.disabled = false; btn.innerText = '✅ Segna tutto come ORDINATO'; }
+              var es2 = document.getElementById('ordini-esito');
+              if (es2) { es2.style.display = 'block'; es2.style.color = 'var(--danger)'; es2.innerText = '❌ Errore di connessione.'; }
+            }
+          );
+        });
+      }
+
+      tentaAccessoSalvato();
+    </script>
+  </body>
 </html>
