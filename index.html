@@ -1010,6 +1010,8 @@
       }
 
       function logoutAdmin() {
+        // Annulla l'accesso anche sul server: una copia della chiave non vale più
+        if (aEmail) google.script.run.withFailureHandler(function() {}).eseguiAdmin('esci', {}, aEmail, aPassword);
         aEmail = ''; aPassword = '';
         _cancellaAccesso();
         adminCache = { tornei:false, sessioni:false, ordini:false };
