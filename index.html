@@ -1806,7 +1806,9 @@
           if (!res.success) { chi.innerText = ''; return; }
           document.getElementById('nf-admin').innerText = 'Avvisi per te (certificati, registrazioni, anomalie): ' + (res.admin
             ? 'attivi per ' + res.admin + ' admin.'
-            : 'nessun admin li riceve. Entra nel portale dal telefono con la tua email da admin e attiva le notifiche.');
+            : 'nessun admin li riceve. Entra nel portale dal telefono con la tua email da admin e attiva le notifiche.')
+            + (res.controllo ? '\n✅ Avvisi automatici: attivi.'
+                             : '\n⚠️ Avvisi automatici FERMI (presenze, certificati, admin): nel progetto Google manca l\'attivatore promemoriaPresenza.');
           chi.innerText = !res.atleti ? 'Nessuno ha ancora attivato le notifiche'
             : 'Arriva a ' + res.atleti + (res.atleti === 1 ? ' atleta' : ' atleti') + (res.telefoni > res.atleti ? ' (' + res.telefoni + ' telefoni)' : '');
         }, function() { chi.innerText = 'Numero di telefoni non disponibile'; });
