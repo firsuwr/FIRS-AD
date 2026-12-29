@@ -1091,7 +1091,7 @@
           function(res){
             btn.disabled = false; btn.innerText = 'Invia Excel';
             if (res && res.success) {
-              st.style.color='var(--success)'; st.innerText='✅ Inviato a '+res.email+' ('+res.pezzi+' capi).';
+              st.style.color='var(--success)'; st.innerText='✅ Inviato a '+res.email+' ('+_testoCapi(res.pezzi)+').';
               setTimeout(chiudiExportModal, 1800);
             } else {
               st.style.color='var(--danger)'; st.innerText='❌ '+((res&&res.error)||'Errore.');
@@ -1906,6 +1906,13 @@
       // Colore in italiano per la dashboard (più leggibile). L'Excel resta in inglese.
       function _colIta(c){ return c === 'White' ? 'Bianco' : c === 'Blue' ? 'Blu' : c === 'White and Blue' ? 'Bianco e Blu' : ''; }
 
+      // Capi veri di una richiesta: Bianco e Blu sono 2, il vestiario conta la quantità
+      function _numCapi(o, conColore){
+        if (!conColore) return o.quantita || 1;
+        return (o.colore || 'White and Blue') === 'White and Blue' ? 2 : 1;
+      }
+      function _testoCapi(n){ return n + (n === 1 ? ' capo' : ' capi'); }
+
       // Apre/chiude l'elenco capi di una persona
       function _togglePersona(tipo, idx){
         var b = document.getElementById('pers-bd-'+tipo+'-'+idx);
@@ -1972,10 +1979,11 @@
               if (manca.length) tail += ' <span style="color:var(--danger);font-size:11px;">⚠️ manca '+manca.join(' e ')+'</span>';
               return '<div style="font-size:12px;color:var(--text-secondary);padding:4px 0;">'+det+tail+'</div>';
             }).join('');
+            var nCapi = persone[nm].reduce(function(s,o){ return s + _numCapi(o, conColore); }, 0);
             return '<div style="margin-bottom:5px;">'
               + '<button onclick="_togglePersona(\''+tipo+'\','+i+')" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;cursor:pointer;font-family:inherit;">'
                 + '<span style="font-weight:bold;font-size:13px;">'+_h(nm)+'</span>'
-                + '<span style="font-size:11px;color:var(--text-secondary);">'+persone[nm].length+' capi <span id="pers-ar-'+tipo+'-'+i+'" style="display:inline-block;transition:transform .2s;">▾</span></span>'
+                + '<span style="font-size:11px;color:var(--text-secondary);">'+_testoCapi(nCapi)+' <span id="pers-ar-'+tipo+'-'+i+'" style="display:inline-block;transition:transform .2s;">▾</span></span>'
               + '</button>'
               + '<div id="pers-bd-'+tipo+'-'+i+'" style="display:none;padding:4px 14px 8px;">'+capi+'</div>'
               + '</div>';
