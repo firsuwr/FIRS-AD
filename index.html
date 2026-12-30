@@ -259,6 +259,13 @@
       .form-field label { display: block; font-size: 11px; color: var(--text-secondary); font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
       .form-input { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: white; outline: none; }
       .form-input:focus { border-color: var(--primary); }
+      .nf-elenco { max-height: 260px; overflow-y: auto; -webkit-overflow-scrolling: touch; margin-top: 8px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; }
+      .form-field .nf-riga { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 8px 12px; margin: 0; font-size: 14px; font-weight: 600; color: #fff; text-transform: none; letter-spacing: 0; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.06); }
+      .nf-riga:last-child { border-bottom: 0; }
+      .nf-riga input { width: 19px; height: 19px; accent-color: var(--primary); flex-shrink: 0; margin: 0; }
+      .nf-riga span { min-width: 0; overflow-wrap: anywhere; }
+      .form-field .nf-riga.spenta { color: var(--text-secondary); cursor: default; }
+      .nf-riga small { display: block; font-size: 11px; font-weight: 400; }
 
       input[type="date"] { -webkit-appearance: none; appearance: none; height: 46px; text-align: left; position: relative; }
       input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
@@ -778,10 +785,20 @@
       <div class="card">
         <h3 style="margin-bottom:6px;">🔔 Invia una notifica</h3>
         <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;">Arriva subito sul telefono di chi ha attivato le notifiche nel portale. Gli altri non la ricevono.</p>
+        <div class="form-field">
+          <div class="sub-tabs" role="group" aria-label="A chi" style="margin-bottom:0;">
+            <button class="sub-tab active" id="nf-tutti" aria-pressed="true" onclick="destinatariNotificaUI(false)">👥 Tutti</button>
+            <button class="sub-tab" id="nf-scelti" aria-pressed="false" onclick="destinatariNotificaUI(true)">👤 Scegli atleti</button>
+          </div>
+          <div id="nf-scelta" style="display:none;margin-top:10px;">
+            <input type="search" id="nf-cerca" class="form-input" placeholder="Cerca un atleta" aria-label="Cerca un atleta" autocomplete="off" oninput="disegnaAtletiNotifica()">
+            <div id="nf-elenco" class="nf-elenco"></div>
+          </div>
+        </div>
         <div class="form-field"><label for="nf-titolo">Titolo (facoltativo)</label><input type="text" id="nf-titolo" class="form-input" maxlength="50" placeholder="FIRS UWR"></div>
         <div class="form-field"><label for="nf-testo">Messaggio</label><textarea id="nf-testo" class="form-input" maxlength="180" rows="4" style="resize:vertical;font-family:inherit;" placeholder="Es: Stasera ci troviamo alle 19 all'ingresso" oninput="contaNotificaUI()"></textarea></div>
         <p style="display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--text-secondary);margin:-4px 0 12px;"><span id="nf-chi">Conto i telefoni…</span><span id="nf-conta">0/180</span></p>
-        <button class="btn-full" id="btn-notifica" onclick="inviaNotificaUI()">🔔 Invia notifica</button>
+        <button class="btn-full" id="btn-notifica" onclick="inviaNotificaUI()">🔔 Invia a tutti</button>
         <p id="nf-admin" style="font-size:12px;color:var(--text-secondary);margin-top:12px;"></p>
         <p id="nf-status" role="status" style="font-size:12px;text-align:center;margin-top:10px;display:none;font-weight:bold;"></p>
       </div>
@@ -1800,33 +1817,81 @@
       function contaNotificaUI() {
         document.getElementById('nf-conta').innerText = document.getElementById('nf-testo').value.length + '/180';
       }
+      var _nfElenco = null, _nfScegli = false, _nfScelti = {}, _nfTutti = '';   // _nfScelti: { email: true }
+      function _nfEmail() { return Object.keys(_nfScelti); }
+      function _nfNomi(email) {
+        return email.map(function(e) { var a = (_nfElenco || []).filter(function(x) { return x.email === e; })[0]; return a ? a.nome : e; }).join(', ');
+      }
+      function destinatariNotificaUI(scegli) {
+        _nfScegli = scegli;
+        [['nf-tutti', !scegli], ['nf-scelti', scegli]].forEach(function(x) {
+          var b = document.getElementById(x[0]); b.classList.toggle('active', x[1]); b.setAttribute('aria-pressed', x[1]);
+        });
+        document.getElementById('nf-scelta').style.display = scegli ? 'block' : 'none';
+        document.getElementById('nf-status').style.display = 'none';
+        disegnaAtletiNotifica();
+      }
+      function disegnaAtletiNotifica() {
+        var box = document.getElementById('nf-elenco'), cerca = document.getElementById('nf-cerca').value.trim().toLowerCase();
+        var righe = (_nfElenco || []).filter(function(a) { return a.nome.toLowerCase().indexOf(cerca) !== -1; });
+        box.innerHTML = righe.map(function(a) {
+          return '<label class="nf-riga' + (a.attive ? '' : ' spenta') + '"><input type="checkbox" value="' + _h(a.email) + '"' + (_nfScelti[a.email] ? ' checked' : '') + (a.attive ? '' : ' disabled') + ' onchange="scegliAtletaNotifica(this)">' +
+                 '<span>' + _h(a.nome) + (a.attive ? '' : '<small>🔕 Notifiche non attivate</small>') + '</span></label>';
+        }).join('') || '<p style="padding:12px;font-size:13px;color:var(--text-secondary);">' + (_nfElenco ? 'Nessun atleta trovato' : 'Elenco non ancora disponibile') + '</p>';
+        aggiornaDestinatariNotifica();
+      }
+      function scegliAtletaNotifica(c) {
+        if (c.checked) _nfScelti[c.value] = true; else delete _nfScelti[c.value];
+        document.getElementById('nf-status').style.display = 'none';   // l'esito di prima non vale più
+        aggiornaDestinatariNotifica();
+      }
+      function _nfPulsante() {
+        var n = _nfEmail().length;
+        return '🔔 ' + (!_nfScegli ? 'Invia a tutti' : !n ? 'Invia notifica' : 'Invia a ' + n + (n === 1 ? ' atleta' : ' atleti'));
+      }
+      function aggiornaDestinatariNotifica() {
+        var btn = document.getElementById('btn-notifica'), email = _nfEmail();
+        if (!btn.disabled) btn.innerText = _nfPulsante();
+        document.getElementById('nf-chi').innerText = !_nfScegli ? _nfTutti : email.length ? 'A: ' + _nfNomi(email) : 'Nessun atleta scelto';
+      }
       function caricaInfoNotifiche() {
         var chi = document.getElementById('nf-chi');
         admin("getInfoNotifiche", {}, function(res) {
           if (!res.success) { chi.innerText = ''; return; }
+          _nfElenco = res.elenco || null;
+          (_nfElenco || []).forEach(function(a) { if (!a.attive) delete _nfScelti[a.email]; });   // le ha tolte nel frattempo
           document.getElementById('nf-admin').innerText = 'Avvisi per te (certificati, registrazioni, anomalie): ' + (res.admin
             ? 'attivi per ' + res.admin + ' admin.'
             : 'nessun admin li riceve. Entra nel portale dal telefono con la tua email da admin e attiva le notifiche.')
             + (res.controllo ? '\n✅ Avvisi automatici: attivi.'
                              : '\n⚠️ Avvisi automatici FERMI (presenze, certificati, admin): nel progetto Google manca l\'attivatore promemoriaPresenza.');
-          chi.innerText = !res.atleti ? 'Nessuno ha ancora attivato le notifiche'
+          _nfTutti = !res.atleti ? 'Nessuno ha ancora attivato le notifiche'
             : 'Arriva a ' + res.atleti + (res.atleti === 1 ? ' atleta' : ' atleti') + (res.telefoni > res.atleti ? ' (' + res.telefoni + ' telefoni)' : '');
-        }, function() { chi.innerText = 'Numero di telefoni non disponibile'; });
+          disegnaAtletiNotifica();
+        }, function() { _nfTutti = 'Numero di telefoni non disponibile'; aggiornaDestinatariNotifica(); });
       }
       function inviaNotificaUI() {
         var titolo = document.getElementById('nf-titolo').value.trim(), testo = document.getElementById('nf-testo').value.trim();
         var s = document.getElementById('nf-status'), btn = document.getElementById('btn-notifica');
-        function esito(ok, t) { btn.disabled = false; btn.innerText = '🔔 Invia notifica'; s.style.display = 'block'; s.style.color = ok ? 'var(--success)' : 'var(--danger)'; s.innerText = (ok ? '✅ ' : '❌ ') + t; }
+        var a = _nfScegli ? _nfEmail().sort() : null;   // null = tutti
+        function esito(ok, t) { btn.disabled = false; btn.innerText = _nfPulsante(); s.style.display = 'block'; s.style.color = ok ? 'var(--success)' : 'var(--danger)'; s.innerText = (ok ? '✅ ' : '❌ ') + t; }
+        if (a && !a.length) { esito(false, 'Scegli almeno un atleta.'); return; }
         if (!testo) { esito(false, 'Scrivi il messaggio.'); return; }
-        firsConfirm('Invio a tutti questa notifica?<br><br><b>' + _h(titolo || 'FIRS UWR') + '</b><br>' + _h(testo), function() {
-          var chiave = titolo + '|' + testo;
+        firsConfirm((a ? 'Invio questa notifica solo a <b>' + _h(_nfNomi(a)) + '</b>?' : 'Invio a <b>tutti</b> questa notifica?') + '<br><br><b>' + _h(titolo || 'FIRS UWR') + '</b><br>' + _h(testo), function() {
+          var chiave = JSON.stringify([titolo, testo, a]);
           if (!_idNotifica || _idNotifica.chiave !== chiave) _idNotifica = { chiave: chiave, id: 'n' + Date.now() + '-' + Math.random().toString(36).slice(2, 10) };
           btn.disabled = true; btn.innerText = '⏳ Invio...'; s.style.display = 'none';
-          admin("inviaNotificaAdmin", { titolo: titolo, testo: testo, id: _idNotifica.id }, function(res) {
+          var dati = { titolo: titolo, testo: testo, id: _idNotifica.id };
+          if (a) dati.destinatari = a;
+          admin("inviaNotificaAdmin", dati, function(res) {
             if (!res.success) { esito(false, res.error); return; }
             _idNotifica = null;
-            if (!res.inviate) { esito(false, 'Non inviata: nessun telefono l\'ha accettata.'); return; }
-            esito(true, 'Inviata a ' + res.inviate + (res.inviate === 1 ? ' telefono' : ' telefoni') + (res.fallite ? ', ' + res.fallite + ' non raggiunti' : '') + '.');
+            if (!res.inviate) { esito(false, 'Non inviata: nessun telefono l\'ha accettata.'); caricaInfoNotifiche(); return; }
+            _nfScelti = {};   // la prossima personale si sceglie da capo, senza tornare a "Tutti"
+            if (a) {
+              var arrivata = a.filter(function(e) { return res.senza.indexOf(e) === -1; });
+              esito(true, 'Inviata a ' + _nfNomi(arrivata) + '.' + (res.senza.length ? ' NON raggiunti: ' + _nfNomi(res.senza) + '.' : ''));
+            } else esito(true, 'Inviata a ' + res.inviate + (res.inviate === 1 ? ' telefono' : ' telefoni') + (res.fallite ? ', ' + res.fallite + ' non raggiunti' : '') + '.');
             document.getElementById('nf-testo').value = ''; document.getElementById('nf-titolo').value = ''; contaNotificaUI();
             caricaInfoNotifiche();
           }, function() { esito(false, 'Connessione caduta: forse è partita lo stesso. Puoi riprovare, non arriverà due volte.'); });
