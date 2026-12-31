@@ -717,6 +717,7 @@
       <button class="sub-tab"        onclick="mostraVista('anomalie',this)">❓ Anomalie</button>
       <button class="sub-tab"        onclick="mostraVista('cerca',this)">🔍 Cerca</button>
       <button class="sub-tab"        onclick="mostraVista('richieste',this)">🙋 Richieste <span id="n-richieste" class="n-tab" style="display:none;"></span></button>
+      <button class="sub-tab"        onclick="mostraVista('bagnini',this)">🛟 Bagnini <span id="n-bagnini" class="n-tab" style="display:none;"></span></button>
     </div>
     <div class="sub-tabs" id="sub-att" style="display:none;">
       <button class="sub-tab active" onclick="mostraVista('sessioni',this)">📅 Allenamenti</button>
@@ -743,6 +744,12 @@
     <div id="view-richieste" class="view-section">
       <div id="container-richieste"></div>
       <div id="empty-richieste" class="empty-state" style="display:none;"><h3 style="color:var(--success)">Nessuna richiesta! </h3><p style="color:var(--text-secondary)">Quando un giocatore si registra lo trovi qui.</p></div>
+    </div>
+
+    <div id="view-bagnini" class="view-section">
+      <div id="container-bagnini"></div>
+      <div id="empty-bagnini" class="empty-state" style="display:none;"><h3>Nessun bagnino</h3><p style="color:var(--text-secondary)">Chi mette la spunta "Sono bagnino" nel suo Profilo compare qui.</p></div>
+      <div id="errore-bagnini" class="empty-state" style="display:none;"><p style="color:var(--danger)">Elenco non caricato. Premi Refresh.</p></div>
     </div>
 
     <div id="view-cerca" class="view-section">
@@ -908,7 +915,7 @@
 
     <div class="pdf-overlay" id="modal-pdf">
       <div class="pdf-bar">
-        <span>📄 Certificato Medico</span>
+        <span id="pdf-titolo">📄 Certificato Medico</span>
         <button class="pdf-close" onclick="chiudiPdf()">✕</button>
       </div>
       <iframe id="pdf-iframe" src="" allowfullscreen></iframe>
@@ -1127,7 +1134,7 @@
       });
 
       // Tutte le viste (gli id delle sezioni non cambiano: cambia solo il menu)
-      var VISTE = ['richieste','verificare','scadenza','cerca','anomalie','tornei','sessioni','notifiche','ordini'];
+      var VISTE = ['richieste','bagnini','verificare','scadenza','cerca','anomalie','tornei','sessioni','notifiche','ordini'];
       var _sezOrdini = 'bbosi';   // sezione ordini mostrata (bbosi/vestiario)
 
       // Livello 1: apre un gruppo, mostra la sua riga di sotto-voci e attiva la prima
@@ -1191,6 +1198,7 @@
           preparaRicerca(d.tutti);
           mostraAnomalie(d.anomalie);
           mostraRichieste(d.richieste);
+          mostraBagnini(d.bagnini);
       }
 
       // ── Registrazioni in attesa ──
@@ -1222,6 +1230,41 @@
             caricaTutto();
           }, function() { attesa(false); alert('Errore di connessione. Riprova.'); });
         });
+      }
+
+      // ── Bagnini ──
+      var listaBagnini = [];
+      function mostraBagnini(lista) {
+        document.getElementById('errore-bagnini').style.display = lista ? 'none' : 'block';
+        listaBagnini = lista || [];
+        var n = document.getElementById('n-bagnini'), nuovi = listaBagnini.filter(function(b) { return b.stato === 'DA VERIFICARE'; }).length;
+        n.innerText = nuovi; n.style.display = nuovi ? 'inline-block' : 'none';
+        document.getElementById('empty-bagnini').style.display = lista && !lista.length ? 'block' : 'none';
+        document.getElementById('container-bagnini').innerHTML = listaBagnini.map(function(b, i) {
+          var verde = 'background:rgba(40,167,69,0.2);color:var(--success);border-color:var(--success);';
+          var badge = !b.stato ? '<span class="badge badge-red">⚠️ DA CARICARE</span>'
+            : b.stato === 'DA VERIFICARE' ? '<span class="badge badge-yellow">📝 DA VERIFICARE</span>'
+            : b.giorni === null || b.giorni < 0 ? '<span class="badge badge-red">⛔ SCADUTO</span>'
+            : b.giorni === 0 ? '<span class="badge badge-red">🚨 SCADE OGGI</span>'
+            : b.giorni <= 60 ? `<span class="badge ${b.giorni <= 15 ? 'badge-red' : 'badge-yellow'}">⏳ -${b.giorni} GG</span>`
+            : `<span class="badge badge-yellow" style="${verde}">✅ VALIDO</span>`;
+          var vedi = String(b.link || '').startsWith('http') ? `<button onclick="mostraPdf(listaBagnini[${i}].link, '🛟 Brevetto di Bagnino')" class="btn btn-view">👁️ Brevetto</button>` : '';
+          var azione = b.stato === 'DA VERIFICARE' ? `<button onclick="azioneBrevetto(${i}, 'approvaBrevetto', this)" class="btn btn-approve">✅ Approva</button>`
+            : (!b.stato || b.giorni === null || b.giorni <= 60) ? `<button onclick="azioneBrevetto(${i}, 'sollecitaBrevetto', this)" class="btn btn-view" style="background-color:#2c3e50;border-color:#ff6600;color:white;">✉️ Sollecita</button>` : '';
+          return `<div class="card"><h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span>${_h(b.nome)}</span> <span style="white-space:nowrap;">${badge}</span></h3><p>📅 Scadenza: <b>${b.stato && b.scadenza ? _h(b.scadenza) : '—'}</b></p><div class="btn-group">${vedi}${azione}</div></div>`;
+        }).join('');
+      }
+      function azioneBrevetto(i, azione, btn) {
+        var b = listaBagnini[i], testo = btn.innerHTML;
+        function fai() {
+          btn.innerHTML = '⏳'; btn.disabled = true;
+          admin(azione, { email: b.email, link: b.link }, function(res) {
+            if (!res || !res.success) { _sblocca(btn, testo, res); return; }
+            if (azione === 'sollecitaBrevetto') { btn.innerHTML = '✅ Email inviata'; return; }
+            b.stato = 'APPROVATO'; mostraBagnini(listaBagnini);
+          }, function() { _sblocca(btn, testo); });
+        }
+        if (azione === 'sollecitaBrevetto') firsConfirm('Vuoi inviare un promemoria sul brevetto a <b>' + _h(b.nome) + '</b>?', fai); else fai();
       }
 
       function mostraVerificare(atleti) {
@@ -1267,8 +1310,9 @@
       }
 
       // ── Visualizzazione PDF in-app (stesso giro del portale atleti) ──
-      function mostraPdf(url) {
+      function mostraPdf(url, titolo) {
         if (!url) return;
+        document.getElementById('pdf-titolo').innerText = titolo || '📄 Certificato Medico';
         var id = ''; var m = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
         if (m) id = m[1]; else { m = url.match(/[?&]id=([a-zA-Z0-9_-]+)/); if (m) id = m[1]; }
         document.getElementById('pdf-iframe').src = id ? 'https://drive.google.com/file/d/' + id + '/preview' : url;
