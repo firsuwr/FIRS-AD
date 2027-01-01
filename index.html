@@ -321,6 +321,13 @@
       .giorno-orari input[type="time"]:focus { border-color: var(--primary); }
       .giorno-orari input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(0.8); opacity: 0.6; }
 
+      .sq-riga { display: flex; align-items: center; gap: 6px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+      .sq-riga:last-child { border-bottom: 0; }
+      .sq-nome { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+      .sq-nome small { display: block; font-size: 11px; font-weight: 400; color: var(--text-secondary); }
+      .sq-r { flex-shrink: 0; width: 44px; height: 44px; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; background: rgba(255,255,255,0.03); font-size: 17px; cursor: pointer; filter: grayscale(1); opacity: .55; }
+      .sq-r.on { filter: none; opacity: 1; border: 2px solid var(--acc); background: rgba(255,255,255,0.13); }
+      #btn-salva-squadra:disabled { opacity: .45; cursor: default; }
       /* ── Ordini divisa ── */
       .ord-riga { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); padding: 7px 0; font-size: 13px; }
       .ord-riga:last-of-type { border-bottom: none; }
@@ -722,6 +729,7 @@
     <div class="sub-tabs" id="sub-att" style="display:none;">
       <button class="sub-tab active" onclick="mostraVista('sessioni',this)">📅 Allenamenti</button>
       <button class="sub-tab"        onclick="mostraVista('tornei',this)">🏆 Tornei</button>
+      <button class="sub-tab"        onclick="mostraVista('squadra',this)">⭐ Squadra</button>
       <button class="sub-tab"        onclick="mostraVista('notifiche',this)">🔔 Notifiche</button>
     </div>
     <div class="sub-tabs" id="sub-ord" style="display:none;">
@@ -768,6 +776,21 @@
     <div id="view-anomalie" class="view-section">
       <div id="container-anomalie"></div>
       <div id="empty-anomalie" class="empty-state" style="display:none;"><h3 style="color:var(--success)">Nessuna anomalia! </h3><p style="color:var(--text-secondary)">Tutti i caricamenti sono riconosciuti.</p></div>
+    </div>
+
+    <!-- SQUADRA TITOLARE -->
+    <div id="view-squadra" class="view-section">
+      <div class="card">
+        <h3 style="margin-bottom:6px;">⭐ Squadra titolare</h3>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">Tocca un ruolo per mettere un giocatore tra i titolari, toccalo di nuovo per toglierlo. Gli atleti vedono la squadra nel portale solo dopo il salvataggio.</p>
+        <div id="sq-riepilogo"></div>
+        <button class="btn-full" id="btn-salva-squadra" style="margin-top:12px;" onclick="salvaSquadraUI()" disabled>💾 Salva squadra</button>
+        <p id="sq-status" role="status" style="font-size:12px;text-align:center;margin-top:10px;display:none;font-weight:bold;"></p>
+      </div>
+      <div class="card">
+        <input type="search" id="sq-cerca" class="form-input" placeholder="Cerca un giocatore" aria-label="Cerca un giocatore" autocomplete="off" oninput="disegnaSquadra()">
+        <div id="sq-elenco" style="margin-top:6px;"><div class="loader"></div></div>
+      </div>
     </div>
 
     <!-- TORNEI -->
@@ -1039,6 +1062,7 @@
         aEmail = ''; aPassword = '';
         _cancellaAccesso();
         adminCache = { tornei:false, sessioni:false, ordini:false };
+        _sqPulisci();
         document.getElementById('al-email').value = '';
         document.getElementById('al-pw').value = '';
         _mostraModulo();
@@ -1048,6 +1072,7 @@
       function gestisciAccessoNegato() {
         aEmail = ''; aPassword = '';
         _cancellaAccesso();
+        if (_sqSalvo) { _sqSalvo = false; document.getElementById('btn-salva-squadra').innerText = '💾 Salva squadra'; disegnaSquadra(); }   // le scelte restano: si salva dopo il login
         _mostraModulo('Sessione scaduta. Effettua di nuovo il login.');
       }
 
@@ -1134,7 +1159,7 @@
       });
 
       // Tutte le viste (gli id delle sezioni non cambiano: cambia solo il menu)
-      var VISTE = ['richieste','bagnini','verificare','scadenza','cerca','anomalie','tornei','sessioni','notifiche','ordini'];
+      var VISTE = ['richieste','bagnini','verificare','scadenza','cerca','anomalie','tornei','squadra','sessioni','notifiche','ordini'];
       var _sezOrdini = 'bbosi';   // sezione ordini mostrata (bbosi/vestiario)
 
       // Livello 1: apre un gruppo, mostra la sua riga di sotto-voci e attiva la prima
@@ -1165,6 +1190,7 @@
 
         // Caricamento solo la prima volta (poi resta in cache)
         if (key === 'tornei'   && !adminCache.tornei)   { caricaTorneiAdmin(); adminCache.tornei = true; }
+        if (key === 'squadra'  && !adminCache.squadra)  { adminCache.squadra = true; caricaSquadraAdmin(); }
         if (key === 'sessioni' && !adminCache.sessioni) { caricaSessioni(); caricaConfigAllenamenti(); caricaConfigAllenatore(); adminCache.sessioni = true; }
         if (key === 'ordini'   && !adminCache.ordini)   { caricaOrdini(); caricaConfigPrezzi(); adminCache.ordini = true; }
 
@@ -1482,6 +1508,7 @@
         adminCache = { tornei:false, sessioni:false, ordini:false };
         caricaTutto();
         if (tabCorrente === 'tornei')   { caricaTorneiAdmin(); adminCache.tornei = true; }
+        if (tabCorrente === 'squadra')  { adminCache.squadra = true; caricaSquadraAdmin(); }
         if (tabCorrente === 'sessioni') { caricaSessioni(); caricaConfigAllenamenti(); caricaConfigAllenatore(); adminCache.sessioni = true; }
         if (tabCorrente === 'ordini')   { caricaOrdini(); caricaConfigPrezzi(); adminCache.ordini = true; }
       }
@@ -1856,6 +1883,70 @@
           }
         );
       }
+      /* ─── SQUADRA TITOLARE ─── */
+      var SQ_RUOLI = [['Goalkeeper', '#fbbf24'], ['Defender', '#60a5fa'], ['Attacker', '#f87171']];
+      var _sqAtleti = null, _sqModificata = false, _sqSalvo = false;
+      function _sqStato(ok, t) {
+        var s = document.getElementById('sq-status');
+        s.style.display = t ? 'block' : 'none'; s.style.color = ok ? 'var(--success)' : 'var(--danger)'; s.innerText = t;
+      }
+      // Con modifiche non salvate non si ricarica: andrebbero perse
+      function caricaSquadraAdmin() {
+        if (_sqModificata || _sqSalvo) return;
+        function errore() {
+          adminCache.squadra = false;
+          document.getElementById('sq-elenco').innerHTML = '<p style="text-align:center;color:var(--danger);font-size:12px;">Elenco non caricato. Premi Refresh.</p>';
+        }
+        admin("getSquadraAdmin", {}, function(res) {
+          if (_sqModificata || _sqSalvo) return;
+          if (!res || !res.success) { errore(); return; }
+          _sqAtleti = res.atleti; _sqStato(true, ''); disegnaSquadra();
+        }, errore);
+      }
+      function disegnaSquadra() {
+        if (!_sqAtleti) return;
+        document.getElementById('sq-riepilogo').innerHTML = SQ_RUOLI.map(function(r) {
+          var l = _sqAtleti.filter(function(a) { return a.titolare === r[0]; });
+          return `<div class="ta-ruolo-row"><div class="ta-ruolo-key"><div class="ta-ruolo-ico">${RUOLO_ICON_ADMIN[r[0]]}</div><div class="ta-ruolo-cnt" style="color:${r[1]}">${l.length}</div></div><div style="flex:1;min-width:0;font-size:13px;"><b style="color:${r[1]}">${r[0]}</b><br>${l.length ? l.map(function(a) { return _h(a.nome); }).join(', ') : '<span class="ta-empty-mini">nessuno</span>'}</div></div>`;
+        }).join('');
+        var cerca = document.getElementById('sq-cerca').value.trim().toLowerCase(), html = '';
+        _sqAtleti.forEach(function(a, i) {
+          if (a.nome.toLowerCase().indexOf(cerca) === -1) return;
+          html += `<div class="sq-riga"><div class="sq-nome">${_h(a.nome)}<small>${a.ruolo ? 'Nel profilo: ' + _h(a.ruolo) : 'Nessun ruolo nel profilo'}</small></div>`
+            + SQ_RUOLI.map(function(r, k) {
+                var on = a.titolare === r[0];
+                return `<button class="sq-r${on ? ' on' : ''}" style="--acc:${r[1]}" aria-pressed="${on}" aria-label="${_h(a.nome)}: ${r[0]}" title="${r[0]}" onclick="scegliTitolare(${i},${k})">${RUOLO_ICON_ADMIN[r[0]]}</button>`;
+              }).join('') + '</div>';
+        });
+        document.getElementById('sq-elenco').innerHTML = html || '<p style="text-align:center;color:var(--text-secondary);font-size:12px;padding:10px;">Nessun giocatore trovato.</p>';
+        document.getElementById('btn-salva-squadra').disabled = !_sqModificata || _sqSalvo;
+      }
+      function scegliTitolare(i, k) {
+        if (_sqSalvo) return;
+        var a = _sqAtleti[i], r = SQ_RUOLI[k][0];
+        a.titolare = a.titolare === r ? '' : r;
+        _sqModificata = true;
+        _sqStato(false, 'Modifiche non ancora salvate');
+        disegnaSquadra();
+      }
+      function salvaSquadraUI() {
+        if (_sqSalvo || !_sqModificata) return;
+        var btn = document.getElementById('btn-salva-squadra'), titolari = {};
+        _sqAtleti.forEach(function(a) { if (a.titolare) titolari[a.email] = a.titolare; });
+        function fine(ok, t) { _sqSalvo = false; btn.innerText = '💾 Salva squadra'; _sqStato(ok, t); disegnaSquadra(); }
+        _sqSalvo = true; btn.disabled = true; btn.innerText = '⏳...';
+        admin("salvaSquadra", { titolari: titolari }, function(res) {
+          if (!res || !res.success) { fine(false, '❌ ' + ((res && res.error) || 'Errore.')); return; }
+          _sqAtleti = res.atleti; _sqModificata = false; fine(true, '✅ Squadra salvata: ora la vedono tutti nel portale.');
+        }, function() { fine(false, '❌ Errore di connessione. Riprova.'); });
+      }
+      function _sqPulisci() {
+        _sqAtleti = null; _sqModificata = false; _sqSalvo = false; _sqStato(true, '');
+        document.getElementById('btn-salva-squadra').innerText = '💾 Salva squadra';
+        document.getElementById('btn-salva-squadra').disabled = true;
+        ['sq-elenco', 'sq-riepilogo'].forEach(function(id) { document.getElementById(id).innerHTML = ''; });
+      }
+
       // ── Notifica scritta a mano ──
       var _idNotifica = null; // uno per messaggio: se si riprova dopo un errore di rete non arriva due volte
       function contaNotificaUI() {
